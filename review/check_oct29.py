@@ -55,6 +55,17 @@ def audit_csv(name):
 ROWS = evidence_rows()
 VAL = {k: v[6] for k, v in ROWS.items()}
 
+# 2026-12-08: Table III spells the validation codes out in words. Map them back to the
+# letter codes so the checks below still compare table, crosswalk and legend.
+VAL_WORDS = [("New patients", "S"), ("Same patients", "W"), ("Later time", "A"),
+             ("Later period", "T"), ("Records", "R"), ("other cohort", "C"),
+             ("Not stated", "?"), ("No holdout", "--"), ("Abstract", "Abs.")]
+def _val_code(v):
+    if not any(w.lower() in v.lower() for w, _ in VAL_WORDS):
+        return v
+    return ", ".join(c for w, c in VAL_WORDS if w.lower() in v.lower())
+VAL = {k: _val_code(v) for k, v in VAL.items()}
+
 # ---------------------------------------------------------------- major items
 
 # M1 + M5: full-text assessment of the complement, and the C7 power check.
@@ -236,6 +247,13 @@ e18_tex = VAL.get("E18", "")
 cross = {r["id"]: r.get("validation_code", "") for r in audit_csv("A08_study_id_crosswalk.csv")}
 legend = re.search(r"Val\.: ([^.]*)\.", tex)
 legend_txt = legend.group(1) if legend else ""
+if not legend:
+    _wl = re.search(r"Validation: (.*?) UQ;", tex, re.S)
+    if _wl:
+        _names = {"S": "S subject", "W": "W within", "A": "A across", "T": "T temporal",
+                  "R": "R repetition", "C": "C cohort", "?": "? not stated",
+                  "--": "-- no predictive hold-out", "Abs.": "Abs. abstract"}
+        legend_txt = ", ".join(_names[c] for w, c in VAL_WORDS if w.lower() in _wl.group(1).lower())
 ok = e18_tex == "T" and cross.get("E18") == "T" and "T temporal" in legend_txt
 task("m1 E18 validation code", "pass" if ok else "fail",
      "table, crosswalk and legend all say T (temporal hold-out), matching A05's 90/10 month split"
