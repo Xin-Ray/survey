@@ -38,12 +38,16 @@ def evidence_rows():
     i = tex.index(r"\label{tab:evidence}")
     s = tex.rindex(r"\begin{table*}", 0, i)
     e = tex.index(r"\end{table*}", i)
+    # 2026-12-08: rows no longer print the internal E/C codes; identify each row by its
+    # \cite key and map it back to the study id through the A08 crosswalk.
+    key2id = {r["bibtex_key"]: r["id"] for r in csv.DictReader(io.open(
+        os.path.join(AUDIT, "A08_study_id_crosswalk.csv"), encoding="utf-8-sig"))}
     out = {}
     for line in tex[s:e].split("\n"):
         line = line.strip()
-        m = re.match(r"^(E\d\d|C\d)\b", line)
-        if m and line.count("&") >= 9:
-            out[m.group(1)] = [c.strip() for c in line.rstrip("\\").split("&")]
+        m = re.search(r"\\cite\{([^}]+)\}\s*\\\\\s*$", line)
+        if m and line.count("&") >= 9 and m.group(1) in key2id:
+            out[key2id[m.group(1)]] = [c.strip() for c in line.rstrip("\\").split("&")]
     return out
 
 
