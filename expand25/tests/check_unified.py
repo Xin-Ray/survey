@@ -9,8 +9,19 @@ ck('29 unique representative study IDs',len(r)==len(ids)==29)
 ck('Spatial categories total 29; Geo=1, explicit=10, MC=12, T=7',c=={'T':7,'MC':12,'Rel':2,'Anat':5,'Adm':2,'Geo':1})
 ck('IoT classes total 29 (15/4/10)',collections.Counter(x['iot'] for x in r)=={'N':15,'A':4,'R':10})
 ck('Eligibility categories total 29 (13/6/10)',collections.Counter(x['eligibility'] for x in r)=={'Agreed eligible':13,'Provisional':6,'Contextual':10})
-ck('All 29 evidence rows and seven separate engineering rows present',len(re.findall(r'(?m)^(?:E\d{2}|S\d{2}|C\d)\s.*? & ',s))==36 and all(re.search(r'(?m)^'+x+r'\s.*? & ',s) for x in ids))
-ck('30 dataset description rows (E20 appears twice)',sum(len(re.findall(r'(?m)^.*?\('+x+r'(?: |\)).*? & ',s)) for x in ids)==30)
+# 2026-12-09: rows no longer print internal codes, so they are identified by their \cite key.
+def _region(lbl):
+    i=s.index(r'\label{'+lbl+'}'); a=s.rindex(r'\begin{table*}',0,i); b=s.index(r'\end{table*}',i)
+    b2=s.find(r'\end{table*}',b+1); nxt=s.find(r'\begin{table*}',b)
+    # include a continued panel when the next table* is the continuation
+    if nxt!=-1 and r'\ref{'+lbl+'} (continued)' in s[nxt:b2]: b=b2
+    return s[a:b]
+_keys={x['id']:x['bibtex'] for x in r}
+_ckeys=[x['bibtex_key'] for x in csv.DictReader((P/'audit/A08_study_id_crosswalk.csv').open(encoding='utf-8-sig')) if x['id'].startswith('C')]
+_ev=_region('tab:evidence'); _ds=_region('tab:datasets')
+_evrows=lambda k:re.findall(r'(?m)^[^&\n]*\\cite\{'+re.escape(k)+r'\} & ',_ev)
+ck('All 29 evidence rows and seven separate engineering rows present',all(len(_evrows(k))==1 for k in list(_keys.values())+_ckeys) and len(_ckeys)==7)
+ck('30 dataset description rows (E20 appears twice)',sum(len(re.findall(r'(?m)^[^&\n]*\\cite\{'+re.escape(k)+r'\} & ',_ds)) for k in _keys.values())==30 and len(re.findall(r'(?m)^[^&\n]*\\cite\{'+re.escape(_keys['E20'])+r'\} & ',_ds))==2)
 ck('All original evidence table data rows retained exactly',oldrows(old)==oldrows(s))
 ck('All 29 studies represented in quality figure: 348 unique cells',len(q)==29*12 and len({(x['id'],x['field']) for x in q})==29*12 and {x['id'] for x in q}==ids)
 ck('New unverified fields are not labeled not reported',all(x['state']!='not_reported' for x in q if x['id'].startswith('S')))

@@ -21,10 +21,10 @@ _labels=[label_of(r) for r in rows]
 assert len(set(_labels))==len(_labels),_labels
 print(_labels)
 plt.rcParams.update({'font.family':['Tinos','Times New Roman'],'pdf.fonttype':42})
-fig,ax=plt.subplots(figsize=(9.4,3.6)); ax.set_xlim(-6,len(rows)+.2);ax.set_ylim(-1.8,13.6);ax.axis('off')
+fig,ax=plt.subplots(figsize=(9.4,2.75)); ax.set_xlim(-6,len(rows)+.2);ax.set_ylim(-1.8,13.6);ax.axis('off')
 state_rows=[]
 for j,r in enumerate(rows):
- ax.text(j+.5,12.2,_labels[j],rotation=90,ha='center',va='bottom',fontsize=9.5)
+ ax.text(j+.5,12.15,_labels[j],rotation=90,ha='center',va='bottom',fontsize=8.6)
  for i,(label,tag,col,part) in enumerate(FIELDS):
   val=r.get(col,''); y=11-i
   if j==0:ax.text(-.25,y+.5,label,ha='right',va='center',fontsize=9.5)
