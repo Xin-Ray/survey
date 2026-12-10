@@ -8,11 +8,23 @@ sys.path.insert(0,str(Path(__file__).parent))
 from make_fig_quality import classify,FIELDS,FILES
 P=Path(__file__).resolve().parent.parent
 rows=list(csv.DictReader((P/'audit/unified_29.csv').open(encoding='utf-8-sig')))
-plt.rcParams.update({'font.family':'Tinos','pdf.fonttype':42})
+import re
+_bib=(P/'newST.bib').read_text(encoding='utf-8')
+def label_of(r):
+ """Reader-facing column label: first author's surname and year, no internal study code."""
+ m=re.search(r'@\w+\{'+re.escape(r['bibtex'])+r',(.*?)(?=\n\s*@|\Z)',_bib,re.S)
+ year=re.search(r'year\s*=\s*[{"]?(\d{4})',m.group(1)).group(1)
+ first=re.search(r'author\s*=\s*[{"](.*?)(?: and |[}"],?\s*\n)',m.group(1),re.S).group(1).strip()
+ sur=first.split(',')[0].strip() if ',' in first else first.split()[-1]
+ return re.sub(r'[{}\\]','',sur)+' '+year
+_labels=[label_of(r) for r in rows]
+assert len(set(_labels))==len(_labels),_labels
+print(_labels)
+plt.rcParams.update({'font.family':['Tinos','Times New Roman'],'pdf.fonttype':42})
 fig,ax=plt.subplots(figsize=(9.4,3.6)); ax.set_xlim(-6,len(rows)+.2);ax.set_ylim(-1.8,13.6);ax.axis('off')
 state_rows=[]
 for j,r in enumerate(rows):
- ax.text(j+.5,12.2,r['id'],rotation=90,ha='center',va='bottom',fontsize=9.5)
+ ax.text(j+.5,12.2,_labels[j],rotation=90,ha='center',va='bottom',fontsize=9.5)
  for i,(label,tag,col,part) in enumerate(FIELDS):
   val=r.get(col,''); y=11-i
   if j==0:ax.text(-.25,y+.5,label,ha='right',va='center',fontsize=9.5)
