@@ -158,6 +158,12 @@ We searched PubMed (11 September 2026) and IEEE Xplore (22 September 2026; rerun
 
 
 
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig2_large_labels.png}
+\caption{The five spatiotemporal data types of connected digital health and their record forms: (a) sparse events; (b) an ordered trajectory; (c) series at fixed sites; (d) a raster, the same gridded spatial field observed at regular times; (e) video, ordered image frames. Relational structure, such as brain connectivity or referral and sensor networks, is a layer over these types, not a sixth type.}
+\label{fig:fivecat}
+\end{figure}
 \subsection{Eligibility Criteria and Screening}
 \label{sec:ieeescreen}
 Records passed title/abstract screening if they indicated (i) spatial and temporal structure or an explicit longitudinal temporal model, (ii) a clinical or public health task, and (iii) a quantitative result against a named baseline. One author screened and extracted the records. The historical searches identified 1,436 PubMed and 1,209 IEEE Xplore records; 1,206 and 1,161 underwent title/abstract screening, respectively. The 593 historical passes (363 PubMed and 230 Xplore only) use PubMed-priority deduplication and are not studies confirmed from full text. An check assisted by AI of 60 PubMed decisions yielded 62\% precision (95\% CI 41--79\%) and an 18\% false omission fraction (95\% CI 9--33\%); this was not an independent screening assessment.
@@ -202,6 +208,7 @@ The historical records, search strings and verification worksheets are preserved
 \label{fig:taxonomy}
 \end{figure*}
 
+
 \section{Spatiotemporal Data in Connected Digital Health}
 \label{sec:data}
 Connected health draws on observations of individuals and their surroundings. This section distinguishes the spatiotemporal structures of these data, examines the effects of acquisition conditions on data quality and availability, and reviews datasets used for health modeling.
@@ -209,12 +216,6 @@ Connected health draws on observations of individuals and their surroundings. Th
 
 
 \subsection{Five Data Types and Where They Enter the Pipeline}
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\linewidth]{fig2_large_labels.png}
-\caption{The five spatiotemporal data types of connected digital health and their record forms: (a) sparse events; (b) an ordered trajectory; (c) series at fixed sites; (d) a raster, the same gridded spatial field observed at regular times; (e) video, ordered image frames. Relational structure, such as brain connectivity or referral and sensor networks, is a layer over these types, not a sixth type.}
-\label{fig:fivecat}
-\end{figure}
 
 Health data can represent changes in space and time in several ways. Following prior work~\cite{wang2022deep,atluri2018stdm}, we distinguish five types (Fig.~\ref{fig:fivecat}). An \emph{event} records a location, time and event type, such as an outbreak report or a device alarm. A \emph{trajectory} traces the movement of an individual or device through successive locations. \emph{Point reference data} describe measurements at known locations, for example air quality recorded by a network of environmental sensors. A \emph{raster} represents a spatial field on a grid observed over time, as in functional magnetic resonance imaging (fMRI). \emph{Video} consists of ordered image frames, such as those obtained from ultrasound, endoscopy or ward cameras.
 
@@ -339,14 +340,13 @@ Spatiotemporal deep learning in healthcare moved from feed-forward models with h
 Fig.~\ref{fig:foundation_arch} illustrates how models extract local features, aggregate related nodes, learn attention across observations, and represent or simulate latent dynamics. Graph neural networks~\cite{scarselli2009gnn} process a graph $G=(V,E)$ by message passing as in~\eqref{eq:gnn}.
 \begin{table}[!t]
 \centering\footnotesize
-\textit{Notation for (1) and (2)}\par\smallskip
+\textit{Notation for (1)}\par\smallskip
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.0}
 \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 Symbol & Meaning \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{(1)}} \\
 $G=(V,E)$ & Graph; node set $V$ and edge set $E$.\\
 $i,j;\ l$ & Target and neighbor nodes; layer index.\\
 $\mathcal N(i)$ & Neighbors of node $i$.\\
@@ -354,13 +354,6 @@ $h_i^{(l)},h_j^{(l-1)}$ & Node representations at the indicated layers; $h_i^{(l
 $e_{ij}; f$ & Edge features; message function.\\
 $m_i^{(l)}$ & Aggregated messages at node $i$.\\
 $W,b;\sigma$ & Trainable weights, bias; activation function.\\
-\midrule
-\multicolumn{2}{@{}l}{\textit{(2)}} \\
-$t;\ x_t,x_{t+1}$ & Time index; current and next observations.\\
-$z_t;\hat z_{t+1}$ & Current and predicted next latent states.\\
-$E_\theta,E_{\bar\theta}$ & Online and target encoders with parameters $\theta$ and $\bar\theta$.\\
-$P_\phi;\ a_t$ & Transition predictor with parameters $\phi$; action at time $t$.\\
-$L;\|\cdot\|^2$ & Prediction loss; squared Euclidean norm.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -375,6 +368,23 @@ h_i^{(l)} &= \sigma\bigl(W m_i^{(l)} + b\bigr).
 \end{minipage}\par
 
 Here $i,j$ index nodes, $l$ indexes layers, $\mathcal N(i)$ denotes neighbors, $h$ denotes node representations, $e_{ij}$ denotes edge features, $f$ is the message function, $m_i^{(l)}$ is the aggregate, and $W,b,\sigma$ are weights, bias and activation. The first line aggregates neighbor messages and the second updates the target node. The graph convolutional network (GCN)~\cite{kipf2017gcn} and the graph attention network (GAT)~\cite{velickovic2018gat} differ in aggregation. Recurrent networks~\cite{rumelhart1986rnn} carry a hidden state through time, and long short-term memory (LSTM)~\cite{rnn_lstm} and gated recurrent unit (GRU)~\cite{cho2014gru} gates counter vanishing gradients. The Transformer~\cite{vaswani2017attention} replaces recurrence with self-attention at quadratic cost in sequence length. Autoencoders~\cite{hinton2006reducing} learn latent codes for anomaly detection and imputation. State space models such as Mamba~\cite{gu2023mamba} propagate an latent state that depends on the input in linear time. This motivates evaluating them on long CGM, electrocardiography (ECG), or EEG streams, but linear cost alone does not establish suitability for a device. Generative adversarial networks~\cite{goodfellow2014gan} and diffusion models~\cite{ho2020ddpm} can generate signals and impute missing observations. World models learn how an environment evolves so that actions can be evaluated by simulation~\cite{ha2018worldmodels}. Joint-embedding predictive architectures~\cite{lecun2022jepa,maes2026leworldmodel} encode $x_t$ to $z_t$ and predict the next latent state under action $a_t$ as in~\eqref{eq:wm}.
+\begin{table}[!t]
+\centering\footnotesize
+\textit{Notation for (2)}\par\smallskip
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$t;\ x_t,x_{t+1}$ & Time index; current and next observations.\\
+$z_t;\hat z_{t+1}$ & Current and predicted next latent states.\\
+$E_\theta,E_{\bar\theta}$ & Online and target encoders with parameters $\theta$ and $\bar\theta$.\\
+$P_\phi;\ a_t$ & Transition predictor with parameters $\phi$; action at time $t$.\\
+$L;\|\cdot\|^2$ & Prediction loss; squared Euclidean norm.\\
+\bottomrule
+\end{tabularx}
+\end{table}
 \par\noindent\begin{minipage}{\columnwidth}
 \begin{equation}
 \begin{aligned}
@@ -466,28 +476,19 @@ The selection aid below filters candidates by endpoint, decision time, input con
 \noindent TCN: temporal convolutional network. BLE: Bluetooth Low Energy. EHR: electronic health record; FHIR: Fast Healthcare Interoperability Resources. Other abbreviations as in Tables~\ref{tab:datasets} and~\ref{tab:evidence}.
 \begin{table}[!t]
 \centering\footnotesize
-\textit{Notation for (3) and (4)}\par\smallskip
+\textit{Notation for (3)}\par\smallskip
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.0}
 \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 Symbol & Meaning \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{(3)}} \\
 $m,p$ & Candidate model and inference placement.\\
 $\widehat{\mathcal L}_{\rm target}$ & Estimated loss under target validation protocol.\\
 $L_{95}; L_{\max}$ & 95th-percentile end-to-end latency; limit.\\
 $M; M_{\max}$ & Peak working memory; limit.\\
 $E; E_{\max}$ & Energy use; limit for the same workload.\\
 $B; B_{\max}$ & Transmitted bytes; limit over the same interval.\\
-\midrule
-\multicolumn{2}{@{}l}{\textit{(4)}} \\
-$K; i$ & Total scheduled prediction opportunities; index.\\
-$V_i\in\{0,1\}$ & Valid output indicator under the declared rule.\\
-$O_i\in\{0,1\}$ & Observed outcome indicator.\\
-$\ell_i$ & Task loss for a valid, labelled output.\\
-$\widehat\rho$ & Fraction of opportunities with a valid output.\\
-$\widehat e_{\rm valid}$ & Mean loss among valid, outcome-observed outputs.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -508,6 +509,24 @@ Here $m,p$ are the model and placement, $\widehat{\mathcal L}_{\rm target}$ is e
 \subsection{Joint Predictive and Service Evaluation}
 \label{sec:jointservice}
 An offline model is evaluated conditional on a complete input window. A connected service must also obtain the window, process it on time and decide whether the result is still valid when delivered. Excluding difficult or delayed windows can make a model look better without informing users better. A slightly weaker local model, however, may answer during an outage when a remote one cannot. We therefore propose recording every scheduled prediction opportunity. Let $V_i$ indicate that opportunity $i$ produced an output meeting prespecified input-quality, freshness, timing and identity conditions. For $K$ opportunities, report both quantities in~\eqref{eq:servicecoverage}.
+\begin{table}[!t]
+\centering\footnotesize
+\textit{Notation for (4)}\par\smallskip
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$K; i$ & Total scheduled prediction opportunities; index.\\
+$V_i\in\{0,1\}$ & Valid output indicator under the declared rule.\\
+$O_i\in\{0,1\}$ & Observed outcome indicator.\\
+$\ell_i$ & Task loss for a valid, labelled output.\\
+$\widehat\rho$ & Fraction of opportunities with a valid output.\\
+$\widehat e_{\rm valid}$ & Mean loss among valid, outcome-observed outputs.\\
+\bottomrule
+\end{tabularx}
+\end{table}
 \par\noindent\begin{minipage}{\columnwidth}
 \begin{equation}
 \begin{aligned}\widehat{\rho}&=\frac{1}{K}\sum_{i=1}^{K}V_i,\\
@@ -691,23 +710,17 @@ Communication technologies should be compared at the appropriate network layer. 
 \paragraph{Payload and update budgets} Before choosing placement, estimate the raw bit rate using~\eqref{eq:rawrate}.
 \begin{table}[!t]
 \centering\footnotesize
-\textit{Notation for (5) and (6)}\par\smallskip
+\textit{Notation for (5)}\par\smallskip
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.0}
 \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 Symbol & Meaning \\
 \midrule
-\multicolumn{2}{@{}l}{\textit{(5)}} \\
 $R_{\rm raw}$ & Uncompressed bit rate (bit/s).\\
 $C$ & Number of channels.\\
 $f_s$ & Sampling frequency per channel (Hz).\\
 $b$ & Bits per sample per channel.\\
-\midrule
-\multicolumn{2}{@{}l}{\textit{(6)}} \\
-$A(t)$ & Age of the newest valid available observation.\\
-$t$ & Decision time.\\
-$u(t)$ & Acquisition time of newest valid observation available at $t$ (same time units).\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -721,6 +734,21 @@ R_{\mathrm{raw}}=C f_s b.
 The raw rate $R_{\rm raw}$ (bit/s) multiplies channel count $C$, sampling frequency $f_s$ (Hz) and bits per sample $b$. Six channels at 100 Hz and 16 bits require 9600 bits/s, or 1200 bytes/s and about 103.7 MB/day using decimal units, before headers, encryption, retries, or storage overhead. A hypothetical one-million-parameter int8 artifact contains about 1 MB; at effective 10 kb/s throughput its transfer takes at least 800 seconds. These calculations illustrate design constraints; they are not results from a clinical trial. Summaries reduce payload but may remove information needed for future reprocessing; caching and delta updates require measurement. An edge-intelligent AIoT twin architecture makes the same trade explicit: for simulated fall and instability monitoring with a 100\,Hz inertial node per patient, it sends event-driven state updates of about a hundred bytes instead of a continuous raw stream (about 104\,MB per day), and reports orders-of-magnitude lower simulated device energy and bandwidth than continuous cloud and edge baselines~\cite{jun2026aiottwin}. The reported costs come from computer simulations. Evaluation on physical hardware, real sensor traces, detection errors and clinical deployment remain open questions. The results illustrate potential communication savings rather than establish a synchronized patient service.
 
 \paragraph{Freshness and recovery} End-to-end delay includes window acquisition, preprocessing, buffering, transmission, queueing, inference, and presentation; the duration of overlapping stages should not be counted twice. Observation age is defined in~\eqref{eq:freshness}.
+\begin{table}[!t]
+\centering\footnotesize
+\textit{Notation for (6)}\par\smallskip
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$A(t)$ & Age of the newest valid available observation.\\
+$t$ & Decision time.\\
+$u(t)$ & Acquisition time of newest valid observation available at $t$ (same time units).\\
+\bottomrule
+\end{tabularx}
+\end{table}
 \par\noindent\begin{minipage}{\columnwidth}
 \begin{equation}
 A(t)=t-u(t).
