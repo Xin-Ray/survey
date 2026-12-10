@@ -308,3 +308,7 @@ Base: the Overleaf `STmodel.tex` of 2026-10-21 (OpenAI Codex edits), kept as the
 - `check_revision.py` is rewritten for the new structure (59 checks).
 - Results: check_revision 59/59, check_comments 50/50, J28 5/5, Oct1 9/9, check_supplement all tasks, strict refcheck 114 cited / 0 discrepancies.
 - Build: 25 pages including references; 0 errors, 0 overfull boxes, 0 undefined references.
+
+
+## Editorial revision
+See EDITORIAL_REVISION.md for changes, build validation and scope.

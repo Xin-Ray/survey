@@ -1,0 +1,41 @@
+IEEE template typography and citation audit
+
+Reference: Transactions-instructions-only(1).pdf (2017 Word sample); target: IEEEtran journal LaTeX manuscript. PDF point measurements are rounded; 10 TeX pt = approximately 9.96 PDF pt. The Word example does not require literal identical numeric PDF points for LaTeX.
+
+Item | Template / manuscript (PDF pt; nominal)
+Title | 24.00 / 23.91 (24 nominal)
+Authors | 11.04 / 10.96 (11 nominal)
+Body | 9.96 / approximately 9.86–10.06 (10 nominal; microtype expansion)
+Abstract and Index Terms | 9.00 / approximately 9 (9 nominal, bold)
+Main section headings | 10 nominal with small capitals / 10 nominal with small capitals
+Subsection headings | 9.96 / 9.96 (10 nominal, italic)
+Figure captions, Table I/II body, notation tables and bibliography | approximately 8 / approximately 8
+Table III body | sample table approximately 8 / 6.97 (7 nominal). Trial at 8 nominal exceeded page height by about 126 pt; 7 retained for one intact page.
+Algorithm | title approximately 10, body approximately 8; mathematical subscripts smaller by design.
+Figure labels | template recommends approximately 8–10. Fig. 1 main labels now 7.97 (formerly some 6.97); Fig. 3 vector labels 6.4 -> 8.0 (subscripts smaller); Fig. 5 labels 7.12 -> 8.45, changed from DejaVu Sans to Tinos; Figs. 4, 6, 7 ordinary labels approximately 8. Fig. 2 is a raster figure, visual inspection only for its internal text size.
+Typeface | template Times New Roman; manuscript Tinos (metrically compatible, not exact), IEEE small caps in Nimbus Roman, legacy vector diagram Times New Roman/Cambria Math, TeX math fonts. No Times New Roman font file supplied.
+
+Citation ordering: first occurrences in final PDF reading order [1]–[125]; Table I rows sorted by reference. Repeated references keep original identity, not renumbered at every mention. cite package sorts groups. Bibliography entries preserved verbatim. Explicit citation order seed and reordered .bbl included for reproducibility; compiled against the preserved .bbl because the bibtex executable link in this environment was unavailable.
+
+Hyphenation: automatic line-end word splits detected by PDF extraction (letter-word followed by hyphen and line break, next line lower-case) fell from 132 to 16, approximately 88% reduction. 94 targeted substitutions in first pass, followed by grammar cleanup; preserve technical compound names, exact search terms, numeric ranges, negative signs, bibliography titles and citation identifiers.
+
+Remaining layout caveats: two horizontal warnings 0.585 and 0.685 pt; page 13 contains Table III only (deliberate one-page table); exact Times New Roman not available for body, raster labels cannot be measured precisely. No full independent scientific re-review or rerun of all historical tests.
+
+Current checks:
+PASS | 125 bibliography entries preserved verbatim, only reordered
+PASS | All 263 cite commands and keys retained
+PASS | Table I citation column sorted
+PASS | Six equations unchanged
+PASS | 26 Letter pages
+PASS | No undefined citations/references or font warnings
+PASS | No oversized floats or vertical overflow
+PASS | All PDF fonts embedded
+PASS | IEEEtran journal class retained
+PASS | First appearance sequence 1–125
+PASS | tab:related-surveys row numeric tokens and citation mapping preserved
+PASS | tab:datasets row numeric tokens and citation mapping preserved
+PASS | tab:evidence row numeric tokens and citation mapping preserved
+PASS | All 348 evidence cell states unchanged
+PASS | New Figure 2 unchanged
+
+15/15 current checks passed.

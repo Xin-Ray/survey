@@ -1,0 +1,17 @@
+# Unified descriptive evidence review — 2026-12-09
+
+This revision uses the most recent available editable project (methodology-condensed project), with the later 29-study PDF and its 14-candidate recheck ledger as the reference for reconstructing the updated evidence tables and the deletion of the screening diagram. The original project and prior PDF are unmodified. No new manuscript supplementary material is created. The audit files are internal working records.
+
+## Changes
+- The main descriptive evidence set is consistently 29 records, with 30 dataset-description rows. The seven additional engineering studies are separately labeled, not double-counted.
+- Spatial coding: 10 explicit (1 geographic, 2 administrative, 5 anatomical, 2 relational), 12 multichannel, 7 temporal. IoT classes: 15 native, 4 adaptable, 10 record-based.
+- The original 22 records retain their prior extraction and adjudication. Seven new records are evaluated using the same fields, but source review depth varies. The quality figure now contains 29 × 12 fields; 60 cells for added studies remain unverified, rather than being treated as unreported. Six additions remain provisional and one is contextual. Historical independent review remains restricted to 22 illustrative plus 7 engineering studies. The 29-study descriptive set includes 13 agreed eligible, 6 provisional, 10 contextual.
+- The maturity figure now records 28 reported predictive/estimation endpoints and at least 7 individual prediction/update experiments according to the retained and newly checked evidence. These are not clinical service evaluations.
+- Table II and III continued panels, model-family evidence, abstract, introduction, methods, data, applications, twin/world-model claims and discussion were aligned. The prior formula labels and local symbol explanations were retained. No new supplementary material or screening diagram.
+- The newly checked sources include Deznabi et al. (10.1038/s41598-024-56674-2), Wang et al. (10.1145/3543194), Vazifehdan et al. (10.1016/j.ijmedinf.2026.106295), Wang et al. (10.1021/acs.est.6c09466), Zou et al. (10.1109/TNSRE.2023.3260301), Lamichhane et al. (10.1109/JBHI.2023.3265684), and Hwang et al. (10.1186/s12931-023-02616-x). Some publisher/full-text requests were blocked; the ledger records uncertainty.
+
+## Outstanding
+- Expanded database-wide search was not executed successfully: direct PubMed E-utilities access failed DNS resolution. IEEE/ACM exports are not obtained. The exact historical 593 count has not been revised. The proposed keyword blocks are in audit/expanded_search_plan.txt, not represented as completed searches in the manuscript.
+- A human co-author's independent review of the seven additions is still required; not all source fields have been verified. The 29 records are illustrative, not 29 fully eligible independent assessments.
+- The original 37-test suite was not represented as passing: some checks refer to intentionally removed figures, the 22-record denominator and the old layout, and the old suite aborts on a removed figure label. A new 28-check suite covers this revision; it passes. These are internal consistency and layout tests, not primary-source replication.
+- 26-page PDF compiled with BibTeX and repeated LaTeX passes. No unresolved references or vertical overflows; two minor horizontal warnings (0.728 and 1.022 pt). Figure sizing/placement and table continuations were adjusted to avoid overflow. The remote repository and Overleaf have not been updated.

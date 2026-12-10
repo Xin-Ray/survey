@@ -1,0 +1,27 @@
+{
+  "studies": 29,
+  "dataset_rows": 30,
+  "space": {
+    "T": 7,
+    "MC": 12,
+    "Rel": 2,
+    "Anat": 5,
+    "Adm": 2,
+    "Geo": 1
+  },
+  "iot": {
+    "N": 15,
+    "A": 4,
+    "R": 10
+  },
+  "eligibility": {
+    "Contextual": 10,
+    "Agreed eligible": 13,
+    "Provisional": 6
+  },
+  "offline_prediction": 28,
+  "confirmed_individual_updates": 7,
+  "engineering_records": 7,
+  "historical_rule_positive": 593,
+  "new_independent_reviews": 0
+}

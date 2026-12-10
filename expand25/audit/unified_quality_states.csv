@@ -1,0 +1,349 @@
+﻿id,field,state,source_detail
+E01,Split,reported,"Per subject: about 90 days for training and 90 for test in two sets, and the challenge split of 40 and 10 days in the third"
+E01,Leakage,reported,"Low within a subject; a separate test trains on five subjects and predicts the rest, giving one unseen-subject result (RMSE 24.9 against 20.6 personalized)"
+E01,Missing data,reported,"Outliers removed, CGM interpolated across short gaps, insulin and meal filled or estimated"
+E01,External val.,reported,"Three datasets, one simulated and two clinical, with a personalized model refitted for each subject"
+E01,Calibration,not_reported,"Predicts a distribution and displays 95% bounds, but their coverage is never assessed; RMSE given as mean and standard deviation"
+E01,Uncertainty,reported,"Predicts a distribution and displays 95% bounds, but their coverage is never assessed; RMSE given as mean and standard deviation"
+E01,Subgroups,not_reported,n/r
+E01,Comparators,reported,"NNPG, SVR, LVX, ARX; best per dataset, e.g. OhioT1DM ARX RMSE 21.54 at 30 min"
+E01,Data available,reported,"Simulator licensed, OhioT1DM public; code n/r"
+E01,Code available,not_reported,"Simulator licensed, OhioT1DM public; code n/r"
+E01,Clinical val.,reported,"None; retrospective, but implemented as an Android app"
+E01,Privacy,not_reported,n/r
+E02,Split,reported,"Within each subject in time: 7 days train, 1 day gap, 4 days test"
+E02,Leakage,reported,Low within a subject; no held-out subjects
+E02,Missing data,reported,Subjects kept only where coverage exceeded 50% of possible points
+E02,External val.,reported,None; one app cohort
+E02,Calibration,not_reported,"Calibration n/r; error grows with horizon, no interval reported"
+E02,Uncertainty,not_reported,"Calibration n/r; error grows with horizon, no interval reported"
+E02,Subgroups,not_reported,n/r; healthy adults only
+E02,Comparators,reported,Ablations only; best ablation RMSE 19.74 at 0 min and better than the full model at 15-45 min
+E02,Data available,reported,Data not public; code n/r
+E02,Code available,not_reported,Data not public; code n/r
+E02,Clinical val.,reported,None
+E02,Privacy,not_reported,n/r
+E03,Split,reported,Leave-one-subject-out over 12 subjects
+E03,Leakage,reported,Low; whole subjects held out
+E03,Missing data,not_reported,n/r
+E03,External val.,reported,None; one dataset
+E03,Calibration,not_reported,Calibration n/r; no interval reported
+E03,Uncertainty,not_reported,Calibration n/r; no interval reported
+E03,Subgroups,not_reported,n/r
+E03,Comparators,reported,"Authors' prior method F1 0.878, Zhang et al. 0.697, Dong et al. 0.499 (own evaluation scheme)"
+E03,Data available,reported,Dataset public; code n/r
+E03,Code available,not_reported,Dataset public; code n/r
+E03,Clinical val.,reported,None; staged meals in a laboratory
+E03,Privacy,not_reported,n/r
+E04,Split,reported,Leave-one-subject-out across three cohorts
+E04,Leakage,reported,Low; whole subjects held out
+E04,Missing data,not_reported,n/r
+E04,External val.,reported,"Three cohorts pooled, not held out by cohort"
+E04,Calibration,not_reported,Calibration n/r; error reported as mean and SD against AAMI and IEEE 1708 limits
+E04,Uncertainty,not_reported,Calibration n/r; error reported as mean and SD against AAMI and IEEE 1708 limits
+E04,Subgroups,reported,Results given across age groups
+E04,Comparators,reported,GRU-based MAD 3.97/2.04 mmHg on the internal set; GCN-based on VitalDB
+E04,Data available,reported,Data partly public; code n/r
+E04,Code available,not_reported,Data partly public; code n/r
+E04,Clinical val.,reported,None; Finapres reference in a laboratory
+E04,Privacy,not_reported,n/r
+E05,Split,reported,"Split on the subject identifier: 12 subjects for training, 3 held out for testing; leave-one-out also reported"
+E05,Leakage,reported,Low; split on the subject identifier
+E05,Missing data,not_reported,n/r
+E05,External val.,reported,None; fifteen healthy adults
+E05,Calibration,not_reported,Calibration n/r; agreement reported as bias with limits of agreement and minimal detectable change
+E05,Uncertainty,not_reported,Calibration n/r; agreement reported as bias with limits of agreement and minimal detectable change
+E05,Subgroups,not_reported,n/r
+E05,Comparators,reported,OptoGait photoelectric reference; no other model run on the same data (float32 vs int8 only)
+E05,Data available,not_reported,Data n/r; Edge Impulse pipeline described
+E05,Code available,not_reported,Data n/r; Edge Impulse pipeline described
+E05,Clinical val.,reported,None; healthy gait only
+E05,Privacy,not_reported,n/r
+E06,Split,reported,"Subject-disjoint stratified five-fold, nested, five seeds"
+E06,Leakage,reported,Low; explicitly leakage-free
+E06,Missing data,reported,No imputation; per-fold standardization
+E06,External val.,reported,None; one cohort
+E06,Calibration,not_reported,Calibration n/r; standard deviations over 25 estimates
+E06,Uncertainty,not_reported,Calibration n/r; standard deviations over 25 estimates
+E06,Subgroups,reported,Age-matched and age-stratified analyses with a per-sex evaluation
+E06,Comparators,reported,XGBoost balanced accuracy 0.814; random forest AUC 0.898 (higher than the proposed 0.842)
+E06,Data available,reported,Public data; pretrained encoder from a public repository
+E06,Code available,not_reported,Public data; pretrained encoder from a public repository
+E06,Clinical val.,reported,None
+E06,Privacy,not_reported,n/r
+E07,Split,reported,"Two-thirds of 4500 samples for training, one-third for testing; no subject-wise split"
+E07,Leakage,reported,High; samples of the same subject fall on both sides
+E07,Missing data,reported,Transitional postures excluded
+E07,External val.,reported,None
+E07,Calibration,not_reported,Calibration n/r; no interval reported
+E07,Uncertainty,not_reported,Calibration n/r; no interval reported
+E07,Subgroups,not_reported,n/r; sexes balanced by design
+E07,Comparators,reported,ShuffleNetV2 92.16% and six other published networks; ablation CNN+Bi-LSTM 94.13%
+E07,Data available,reported,Data on request; code n/r
+E07,Code available,not_reported,Data on request; code n/r
+E07,Clinical val.,reported,None
+E07,Privacy,not_reported,n/r
+E08,Split,reported,"Subject-level hold-out, 1731 training and 410 test videos"
+E08,Leakage,reported,Low; split by subject
+E08,Missing data,reported,Low-quality videos excluded
+E08,External val.,reported,None; one cohort
+E08,Calibration,not_reported,Calibration n/r; standard deviations reported
+E08,Uncertainty,not_reported,Calibration n/r; standard deviations reported
+E08,Subgroups,reported,AUC reported separately for male and female subgroups
+E08,Comparators,reported,FCN AUC 0.723; marker-based motion capture 0.786 (p = 0.55); sit-to-stand pace 0.655
+E08,Data available,not_reported,Data n/r; supplementary tables released
+E08,Code available,not_reported,Data n/r; supplementary tables released
+E08,Clinical val.,reported,None; cross-sectional detection
+E08,Privacy,not_reported,n/r
+E09,Split,reported,Three subjects held out; six-fold cross-validation on the other 18
+E09,Leakage,reported,Low; held out by participant
+E09,Missing data,reported,Participants with implants excluded
+E09,External val.,reported,None; one cohort
+E09,Calibration,not_reported,Calibration n/r; no interval reported
+E09,Uncertainty,not_reported,Calibration n/r; no interval reported
+E09,Subgroups,not_reported,n/r
+E09,Comparators,reported,"Own variants only: CLSTA R2 0.959, CNN-LSTM 0.946, LSTM 0.926"
+E09,Data available,reported,Data on request; code n/r
+E09,Code available,not_reported,Data on request; code n/r
+E09,Clinical val.,reported,None; laboratory exercise test
+E09,Privacy,not_reported,n/r
+E10,Split,not_reported,n/r
+E10,Leakage,unclear,Unknown; no split is described anywhere in the paper
+E10,Missing data,not_reported,n/r
+E10,External val.,reported,None; one public dataset
+E10,Calibration,not_reported,Calibration n/r; no interval reported
+E10,Uncertainty,not_reported,Calibration n/r; no interval reported
+E10,Subgroups,not_reported,n/r
+E10,Comparators,reported,MMFM MAE 1.04% (better than the proposed) and RMSE 1.48%; ResNet18+MMTM
+E10,Data available,reported,Public dataset; code n/r
+E10,Code available,not_reported,Public dataset; code n/r
+E10,Clinical val.,reported,None
+E10,Privacy,not_reported,n/r
+E11,Split,reported,"Within subject, across movement repetitions"
+E11,Leakage,reported,Moderate; no unseen-subject evaluation
+E11,Missing data,not_reported,n/r
+E11,External val.,reported,None; one public dataset
+E11,Calibration,not_reported,Calibration n/r; significance tests against baselines
+E11,Uncertainty,not_reported,Calibration n/r; significance tests against baselines
+E11,Subgroups,not_reported,n/r; able-bodied subjects only
+E11,Comparators,reported,"sBERT R2 0.628, CC 0.852; MAFN, TCN, LSTM lower"
+E11,Data available,reported,Public dataset; code n/r
+E11,Code available,not_reported,Public dataset; code n/r
+E11,Clinical val.,reported,None; portable-device timing only
+E11,Privacy,not_reported,n/r
+E12,Split,unclear,"Two thirds of samples for training, chosen at random, with LOOCV inside; the unit of the split is not stated clearly enough for two readers to agree (coded ? after adjudication, A17)"
+E12,Leakage,unclear,"Unclear; high if samples rather than subjects were split, which the paper does not state unambiguously"
+E12,Missing data,reported,Label taken from the BDI score where a diagnosis was absent
+E12,External val.,reported,"A second private cohort, but the model is retrained on it"
+E12,Calibration,not_reported,Calibration n/r; no interval reported
+E12,Uncertainty,not_reported,Calibration n/r; no interval reported
+E12,Subgroups,not_reported,n/r
+E12,Comparators,reported,L-TCN 86.87% (best published); best ablation 87.34%; the authors' own 2-s variant reaches 90.62%
+E12,Data available,reported,Data public on application; code n/r
+E12,Code available,not_reported,Data public on application; code n/r
+E12,Clinical val.,reported,None
+E12,Privacy,not_reported,n/r
+E13,Split,reported,Ten-fold CV at the subject level
+E13,Leakage,reported,Low; SMOTE applied to training folds only
+E13,Missing data,not_reported,n/r
+E13,External val.,reported,None; one public cohort
+E13,Calibration,not_reported,Calibration n/r; no interval reported
+E13,Uncertainty,not_reported,Calibration n/r; no interval reported
+E13,Subgroups,not_reported,n/r
+E13,Comparators,reported,"STCAL 76.67%, STFA-AdaBoost 77.86%, best ablation STFA-AGRU 79.52%"
+E13,Data available,reported,Data public; code n/r
+E13,Code available,not_reported,Data public; code n/r
+E13,Clinical val.,reported,None
+E13,Privacy,not_reported,n/r
+E14,Split,reported,"Ten-fold cross-validation, repeated ten times, within each site; one scan per subject"
+E14,Leakage,reported,"Low; one scan per subject, so folds separate subjects; no cross-site test"
+E14,Missing data,reported,Scans discarded for head motion or ghosting
+E14,External val.,reported,None; the two sites are evaluated separately
+E14,Calibration,not_reported,Calibration n/r; no interval reported
+E14,Uncertainty,not_reported,Calibration n/r; no interval reported
+E14,Subgroups,not_reported,n/r
+E14,Comparators,reported,"SVM, random forest, deep autoencoder, GCN; values shown only in a figure"
+E14,Data available,reported,Data private; code n/r
+E14,Code available,not_reported,Data private; code n/r
+E14,Clinical val.,reported,None; response scored at two weeks
+E14,Privacy,not_reported,n/r
+E15,Split,unclear,"Leave-one-subject-out on CHB-MIT; split protocol not stated for the two intracranial sets; the unit of the split is not stated clearly enough for two readers to agree (coded ? after adjudication, A17)"
+E15,Leakage,reported,Low on CHB-MIT (whole subjects held out); not assessable for the intracranial sets
+E15,Missing data,not_reported,n/r
+E15,External val.,reported,"Three benchmark datasets, each with its own models; comparators are literature values, not re-run"
+E15,Calibration,not_reported,Calibration n/r; false-alarm rate per hour reported
+E15,Uncertainty,not_reported,Calibration n/r; false-alarm rate per hour reported
+E15,Subgroups,not_reported,n/r
+E15,Comparators,reported,Literature values: CHB-MIT 99.7% sensitivity; Kaggle AES 94.20% (higher than the proposed 90.28%)
+E15,Data available,reported,Public datasets; code n/r
+E15,Code available,not_reported,Public datasets; code n/r
+E15,Clinical val.,reported,None; retrospective recordings
+E15,Privacy,not_reported,n/r
+E16,Split,reported,"Subject-level 70/10/20, stratified"
+E16,Leakage,reported,Low; split by subject
+E16,Missing data,reported,Arrhythmia and pacemaker cases excluded
+E16,External val.,reported,None; one private cohort
+E16,Calibration,not_reported,Calibration n/r; no interval reported
+E16,Uncertainty,not_reported,Calibration n/r; no interval reported
+E16,Subgroups,not_reported,n/r
+E16,Comparators,reported,1D-CNN AUC 0.857 at about 1.8 ms; ResNet-18 0.733
+E16,Data available,reported,Data private; code n/r
+E16,Code available,not_reported,Data private; code n/r
+E16,Clinical val.,reported,None; screening scenario only
+E16,Privacy,not_reported,n/r
+E17,Split,unclear,"Random split of 424 scans into 272, 68 and 84; the unit of the split is not stated clearly enough for two readers to agree (coded ? after adjudication, A17)"
+E17,Leakage,unclear,"Unclear; moderate if scans rather than patients were split, and 48 patients contribute more than one"
+E17,Missing data,not_reported,n/r
+E17,External val.,reported,None; the multicentre pool is split at random rather than by center
+E17,Calibration,not_reported,Calibration n/r; no interval reported
+E17,Uncertainty,not_reported,Calibration n/r; no interval reported
+E17,Subgroups,not_reported,"n/r; the authors note untested ages, ethnic groups and scanners"
+E17,Comparators,reported,Unpruned network Dice 0.980; prior state of the art 0.965 (ascending aorta)
+E17,Data available,reported,Code public; data on request
+E17,Code available,reported,Code public; data on request
+E17,Clinical val.,reported,"None; agreement with reference contours, plus energy and carbon cost"
+E17,Privacy,not_reported,n/r
+E18,Split,reported,"First 90% of months for training, last 10% for test; also five-fold CV"
+E18,Leakage,reported,Low for the temporal split; the five-fold CV is not time-ordered
+E18,Missing data,reported,Mean imputation
+E18,External val.,reported,None; one country
+E18,Calibration,not_reported,Calibration n/r; no interval reported
+E18,Uncertainty,not_reported,Calibration n/r; no interval reported
+E18,Subgroups,not_reported,"n/r; results are given per district, not per population group"
+E18,Comparators,reported,SARIMAX MAE 518.36 (second best); BiLSTM and LSTM 545.57
+E18,Data available,unclear,Source code and results released
+E18,Code available,reported,Source code and results released
+E18,Clinical val.,reported,None; administrative counts
+E18,Privacy,not_reported,n/r
+E19,Split,reported,None; posterior estimation on the full sample
+E19,Leakage,reported,Not applicable; no predictive hold-out
+E19,Missing data,reported,Five-year ACS estimates used to reduce county-level missingness
+E19,External val.,reported,None
+E19,Calibration,not_reported,Calibration n/r; 95% intervals from the posterior
+E19,Uncertainty,reported,Calibration n/r; 95% intervals from the posterior
+E19,Subgroups,not_reported,"n/r; estimates are adjusted for age, sex and race, with no subgroup results"
+E19,Comparators,reported,Two model specifications; no predictive comparator
+E19,Data available,reported,Data public; analysis scripts n/r
+E19,Code available,not_reported,Data public; analysis scripts n/r
+E19,Clinical val.,reported,None; ecological analysis
+E19,Privacy,not_reported,n/r
+E20,Split,reported,"Subjects split into training and test, evaluated at landmark times"
+E20,Leakage,reported,Low; only data before each landmark are used
+E20,Missing data,reported,NA on a fixed six-month grid
+E20,External val.,reported,"A second cohort (NACC), with the model refitted there"
+E20,Calibration,not_reported,Integrated Brier score reported; 95% intervals
+E20,Uncertainty,reported,Integrated Brier score reported; 95% intervals
+E20,Subgroups,not_reported,n/r
+E20,Comparators,reported,"MATCH-net iAUC 0.895/0.825 (better than TransformerJM); MFPCA-Cox, MFPCA-DS"
+E20,Data available,reported,Data public on application; code n/r
+E20,Code available,not_reported,Data public on application; code n/r
+E20,Clinical val.,reported,None
+E20,Privacy,not_reported,n/r
+E21,Split,abstract,"Random split by patient, 80/10/10, in SRTR; five-fold CV in UHN"
+E21,Leakage,abstract,Low; split by patient
+E21,Missing data,abstract,"Forward filled, otherwise the training-set mean; 73 patients excluded"
+E21,External val.,abstract,"UHN evaluated, but the best model was fine-tuned on UHN first"
+E21,Calibration,abstract,Calibration n/r; 99% intervals by bootstrap
+E21,Uncertainty,abstract,Calibration n/r; 99% intervals by bootstrap
+E21,Subgroups,abstract,Hepatitis C and post-2014 subgroups; race absent from UHN
+E21,Comparators,abstract,Logistic regression and three deep models; values verifiable from the abstract only
+E21,Data available,abstract,"Code public; SRTR on request, UHN unavailable"
+E21,Code available,abstract,"Code public; SRTR on request, UHN unavailable"
+E21,Clinical val.,abstract,"None; retrospective, with an illustrative dashboard"
+E21,Privacy,abstract,Anonymized registry records; no privacy mechanism in the method
+E22,Split,reported,"Split by participant, 70/10/20"
+E22,Leakage,reported,Low; split by participant
+E22,Missing data,reported,Backfilled with the most recent value or an out-of-distribution default
+E22,External val.,reported,None; one cohort
+E22,Calibration,not_reported,Calibration n/r; bootstrap intervals over 1000 samples
+E22,Uncertainty,reported,Calibration n/r; bootstrap intervals over 1000 samples
+E22,Subgroups,reported,AUROC reported for subpopulations
+E22,Comparators,reported,Metadata sequence model AUROC 0.76; single-record models 0.63-0.71
+E22,Data available,reported,Code public on GitHub and Zenodo; data on request
+E22,Code available,reported,Code public on GitHub and Zenodo; data on request
+E22,Clinical val.,reported,None; retrospective
+E22,Privacy,not_reported,n/r
+S02,Split,reported,Warm-start and chronological CV; cold-start uses target labels
+S02,Leakage,unverified,Unverified
+S02,Missing data,unverified,Unverified
+S02,External val.,unverified,Unverified
+S02,Calibration,unverified,Unverified
+S02,Uncertainty,unverified, Unverified
+S02,Subgroups,unverified,Unverified
+S02,Comparators,reported,GBDT; cold-start adaptation
+S02,Data available,reported,Public StudentLife data
+S02,Code available,unverified, Unverified
+S02,Clinical val.,unverified,Unverified
+S02,Privacy,unverified,Unverified
+S03,Split,reported,20% student holdout D2; multiple loss settings evaluated on D2
+S03,Leakage,reported,Holdout tuning caveat
+S03,Missing data,unverified,Unverified
+S03,External val.,unverified,Unverified
+S03,Calibration,unverified,Unverified
+S03,Uncertainty,unverified, Unverified
+S03,Subgroups,reported,First-generation subgroup
+S03,Comparators,reported,GBDT and model variants
+S03,Data available,unverified,Unverified
+S03,Code available,unverified, Unverified
+S03,Clinical val.,unverified,Unverified
+S03,Privacy,unverified,Unverified
+S04,Split,reported,"Patient-disjoint; 342 train, 85 validation, 108 test"
+S04,Leakage,unclear,Preprocessing fit boundary not reverified
+S04,Missing data,reported,EWMA + LME; simulated MAR sensitivity
+S04,External val.,reported,External validation remains future work
+S04,Calibration,unverified,Unverified
+S04,Uncertainty,unverified, Unverified
+S04,Subgroups,unverified,Unverified
+S04,Comparators,reported,RF/XGBoost; clinical-only and exposure models
+S04,Data available,unverified,Unverified
+S04,Code available,unverified, Unverified
+S04,Clinical val.,unverified,Unverified
+S04,Privacy,unverified,Unverified
+S05,Split,unclear,10-fold CV; split unit unverified
+S05,Leakage,unverified,Unverified
+S05,Missing data,unverified,Unverified
+S05,External val.,unverified,Unverified
+S05,Calibration,unverified,Unverified
+S05,Uncertainty,unverified, Unverified
+S05,Subgroups,unverified,Unverified
+S05,Comparators,reported,Own architecture variants; not coordinate-specific contrast
+S05,Data available,unverified,Unverified
+S05,Code available,reported, Public code link reported
+S05,Clinical val.,unverified,Unverified
+S05,Privacy,unverified,Unverified
+S07,Split,unclear,Stratified 10-fold CV; unit unverified
+S07,Leakage,unverified,Unverified
+S07,Missing data,reported,GRU-D; minimum 10 observed days per 2 weeks
+S07,External val.,unverified,Unverified
+S07,Calibration,unverified,Unverified
+S07,Uncertainty,unverified, Unverified
+S07,Subgroups,unverified,Unverified
+S07,Comparators,reported,Clinical extrapolation and sequence alternatives
+S07,Data available,unverified,Unverified
+S07,Code available,unverified, Unverified
+S07,Clinical val.,unverified,Unverified
+S07,Privacy,unverified,Unverified
+S08,Split,unclear,Patient holdout described in preprint; final protocol not reverified
+S08,Leakage,unverified,Unverified
+S08,Missing data,unverified,Unverified
+S08,External val.,unverified,Unverified
+S08,Calibration,unverified,Unverified
+S08,Uncertainty,unverified, Unverified
+S08,Subgroups,reported,Relapse-only test subset (not generalizable)
+S08,Comparators,reported,Deep anomaly detector
+S08,Data available,unverified,Unverified
+S08,Code available,unverified, Unverified
+S08,Clinical val.,unverified,Unverified
+S08,Privacy,unverified,Unverified
+S11,Split,reported,"Expanding time windows; tests 2017, 2018, 2019"
+S11,Leakage,unclear,Temporal holdout; other leakage checks unverified
+S11,Missing data,unverified,Unverified
+S11,External val.,unverified,Unverified
+S11,Calibration,unverified,Unverified
+S11,Uncertainty,unverified, Unverified
+S11,Subgroups,unverified,Unverified
+S11,Comparators,reported,"RNN, GRU and conventional methods"
+S11,Data available,unverified,Unverified
+S11,Code available,unverified, Unverified
+S11,Clinical val.,unverified,Unverified
+S11,Privacy,unverified,Unverified

@@ -1,0 +1,4 @@
+Section VIII revised for uninterrupted reading. Removed all internal cross-references and gap identifiers; shortened limitations; organized future research into four themes. Retained bibliography keys, labels, and detailed research agenda. Moved agenda table earlier in Section VII to avoid interrupting Section VIII. All other project files retained.
+
+## Research agenda consolidation
+Removed Table IV and its two internal references. Integrated all eight research questions and selected experimental comparisons/metrics into the four existing Future Research Directions themes. Removed the prescribed priority levels and rigid success thresholds; retained the scientific questions, evidence boundaries, and practical evaluation approaches. No other substantive section was changed. Recompiled with the existing bibliography output (BibTeX executable unavailable); citation commands and their order are unchanged. Final PDF checked on pages 21–22.

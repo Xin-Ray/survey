@@ -1,0 +1,31 @@
+PASS | All 114 original citation keys retained
+PASS | All 69 original labels retained, no duplicate labels
+PASS | Five original database search strings unchanged
+PASS | Table I and II data unchanged
+PASS | All 22 illustrative and 7 engineering evidence rows unchanged except validation display
+PASS | Validation wording retains original classifications; no question mark placeholders
+PASS | Original audit and extraction files unchanged
+PASS | Original bibliography entries unchanged
+PASS | Three tables and no Table IV references
+PASS | Nine figures retained
+PASS | No prose em dashes or TeX triple dashes
+PASS | Discussion has no internal figure/table/section references or G-number aliases
+PASS | Discussion contains no float environments
+PASS | Limitations remains concise (at most 230 words)
+PASS | Four future directions retained in order
+PASS | Four RQs in introduction; conclusion has five paragraphs and no RQ aliases
+PASS | Eligibility sensitivity counts (13 core: 7 spatial, 5 multichannel, 1 temporal)
+PASS | No geographic-coordinate rows in either evidence set
+PASS | Five targeted environmental references included separately
+PASS | Compiled PDF exists and log reports successful output
+PASS | No undefined citations/references or oversized floats
+PASS | No horizontal overflow above inherited 1.1 pt tolerance
+PASS | Final figure precedes Discussion in compiled layout
+PASS | Rendered PDF contains no unresolved ?? or [?]
+PASS | All eight numbered sections have introductory prose before their subsections
+PASS | Figure 4 shares the page with its data-types subsection and first reference
+PASS | Spatial modeling scope bridges external environments and within-body structures before EEG example
+PASS | All 12 figure/table floats request top placement
+PASS | All 12 figures/tables are within one page of their primary discussion
+
+29/29 checks passed.

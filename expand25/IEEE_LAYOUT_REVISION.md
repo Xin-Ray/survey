@@ -1,0 +1,3 @@
+# IEEE-style figure and table placement
+
+All nine figures and three tables request top placement. The primary discussion (not incidental cross-references) of each is on the same or an adjacent page. Fig. 2 is now on p. 3 and Table II is now on p. 8; Fig. 4 is at the top of the right column on p. 6, beneath the full-width Fig. 3. The document remains 28 pages. Figures 3, 5, 6, 9 and Table III have their primary discussion on an adjacent page; Fig. 2 is one page after the methodology overview. Figure and table contents and captions, bibliography, scientific prose, labels and data are unchanged. Fig. 9 remains before the Discussion chapter (p. 22 vs p. 23). Two layout checks were added to the 27 previous checks. The inherited 1.02214 pt overfull hbox remains.

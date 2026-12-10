@@ -1,0 +1,11 @@
+Expanded search proposal (not executed; 2026-12-09)
+Preserve the original arms and use a concept-based additional arm. GPS is not a search keyword. Do not merge historical counts with pilot counts or treat pilot records as an exhaustive result.
+A = spatiotemporal OR spatio-temporal OR space-time OR "space time"
+D = "digital twin" OR "digital twins" OR "world model" OR "world models"
+S = spatial OR geospatial OR geographic OR location OR "human mobility" OR "mobility patterns" OR trajectory OR "activity space" OR "environmental exposure" OR exposome OR "built environment" OR "food environment" OR "digital phenotyping" OR "mobile sensing" OR "passive sensing"
+T = temporal OR longitudinal OR "time series" OR sequential OR "time-aware"
+B = "deep learning" OR "neural network" OR "neural networks" OR transformer OR transformers OR "graph network" OR "graph neural" OR LSTM OR GRU OR GNN OR CNN OR attention OR "foundation model"
+C = health OR clinical OR patient OR patients OR wearable OR wearables OR disease OR depression OR anxiety OR "mental health" OR physiological OR IoT OR sensor OR sensors OR smartphone OR smartphones
+Query = ((A OR D OR (S AND T) OR longitudinal) AND B AND C), 2015-2026 inclusive.
+Use title/abstract/author keywords where supported (PubMed [tiab]; IEEE Xplore Document Title, Abstract, Author Keywords; ACM DL title/abstract/keywords if accessible). Save exact platform syntax and dates, original exports and DOIs, then deduplicate by DOI/PMID/title. Retain a known-item recall test; do not claim completeness. Screen all selected candidates against the original criteria and record provenance. Same extraction and evaluation fields regardless of retrieval arm. No changes to eligibility after seeing results.
+Status: targeted source rechecks of seven additions completed to varying depth; complete database exports not obtained. Direct PubMed E-utilities connection failed (DNS); no updated search denominator. IEEE and ACM full exports were not executed. Historical 593 is retained, not a new search result.

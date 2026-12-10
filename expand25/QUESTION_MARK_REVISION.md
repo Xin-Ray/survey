@@ -1,0 +1,1 @@
+Replaced six question-mark placeholders in Table III (E10, E12, E15, E17, C1, C4) with Not stated, and clarified the legend. Retained all genuine questions, citation keys, labels, and evidence classifications. No source studies or audit records were modified.

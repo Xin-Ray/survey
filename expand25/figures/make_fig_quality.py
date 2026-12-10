@@ -99,19 +99,6 @@ def classify(cell, part):
     return REPORTED
 
 
-BIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "newST.bib")
-
-
-def label_of(r):
-    """Column label for readers: first author and year, no internal study code."""
-    import re
-    bib = io.open(BIB, encoding="utf-8").read()
-    m = re.search(r"@\w+\{" + re.escape(r["bibtex_key"]) + r",(.*?)\n\}", bib, re.S)
-    year = re.search(r"year\s*=\s*[{\"]?(\d{4})", m.group(1)).group(1)
-    name = r["study_label"].replace(r"$^{\dagger}$", "").replace(" and Luo", "")
-    return f"{name} {year}"
-
-
 def main():
     src = {t: load(t) for t in FILES}
     cross = list(csv.DictReader(io.open(os.path.join(AUDIT, "A08_study_id_crosswalk.csv"),
@@ -142,7 +129,7 @@ def main():
     # ---- layout: fields down, studies across, so the grid fits one column
     nrow, ncol = len(FIELDS), len(studies)
     cw, ch = 13, 16
-    left, top = 104, 92
+    left, top = 104, 62
     W = left + ncol * cw + 10
     H = top + nrow * ch + 56
     F = "Helvetica Neue, Helvetica, Arial, sans-serif"
@@ -152,7 +139,7 @@ def main():
     for j, r in enumerate(studies):
         x = left + j * cw + cw / 2 + 3
         s.append(f'<text x="{x}" y="{top-6}" font-family="{F}" font-size="8.4" fill="#141414" '
-                 f'text-anchor="start" transform="rotate(-90 {x} {top-6})">{label_of(r)}</text>')
+                 f'text-anchor="start" transform="rotate(-90 {x} {top-6})">{r["id"]}</text>')
 
     def glyph(x, y, st):
         cx, cy, r = x + cw / 2, y + ch / 2, 4.3

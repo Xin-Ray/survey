@@ -1,0 +1,7 @@
+PASS | Body source unchanged apart from drop-cap formatting
+PASS | First-page drop capital and small capitals rendered
+PASS | Body remains nominal 10 pt in Tinos
+PASS | All PDF fonts embedded
+PASS | No font shape warnings
+PASS | 26 US Letter pages
+6/6 typography checks passed.

@@ -1,0 +1,30 @@
+PASS | 29 unique representative study IDs
+PASS | Spatial categories total 29; Geo=1, explicit=10, MC=12, T=7
+PASS | IoT classes total 29 (15/4/10)
+PASS | Eligibility categories total 29 (13/6/10)
+PASS | All 29 evidence rows and seven separate engineering rows present
+PASS | 30 dataset description rows (E20 appears twice)
+PASS | All original evidence table data rows retained exactly
+PASS | All 29 studies represented in quality figure: 348 unique cells
+PASS | New unverified fields are not labeled not reported
+PASS | Geographic model retained as contextual and counted once
+PASS | No stale zero-coordinate sentence
+PASS | Updated spatial distribution present in Data and Discussion
+PASS | Original historical search denominator explicitly retained
+PASS | Historical independent verification is not silently expanded
+PASS | Evidence maturity numbers match ledger
+PASS | No manuscript supplementary materials references
+PASS | Screening figure remains deleted
+PASS | Three numbered tables, two continued panels, seven figures
+PASS | All figure/table floats request top placement
+PASS | No unparsed PDF references or citation placeholders
+PASS | No vertical overflow; horizontal overflow within inherited 1.1pt
+PASS | Six numbered equation labels retained
+PASS | Equation legends share page with each formula
+PASS | Four research questions retained
+PASS | Discussion has no internal figure/table/section references and no float
+PASS | Final figure precedes Discussion
+PASS | All original audit files remain unchanged
+PASS | Data-type diagram and discussion share page
+
+28/28 checks passed. Checks address internal consistency, not independent scientific verification.

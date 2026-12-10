@@ -1,0 +1,1 @@
+Figure 2: width 0.92 linewidth -> linewidth. All other source lines unchanged. 26 pages, Fig. 2 on page 4; two pre-existing minor horizontal overfull warnings remain. No undefined references, font shape warnings, or oversized float warnings in final compilation. Historical regression scripts not rerun.

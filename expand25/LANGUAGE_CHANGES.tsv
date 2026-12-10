@@ -1,0 +1,62 @@
+mobile-sensing	mobile sensing	3
+patient-specific	individualized	4
+world-model layer	world model layer	1
+within-study comparison	comparison within studies	1
+field-wide	overall	1
+re-run	rerun	3
+AI-assisted check	check assisted by AI	1
+full-text-confirmed studies	studies confirmed from full text	1
+co-author	coauthor	2
+patient-level decision support	decision support for individual patients	1
+random-access memory	random access memory	1
+minute-level	minute resolution	4
+Record-based	Record based	1
+non-compliance	noncompliance	1
+record-based	record based	4
+multi-site	multisite	1
+joint-angle	joint angle	2
+functional-connectivity	functional connectivity	1
+state-space	state space	7
+input-dependent hidden state	hidden state that depends on the input	1
+input-dependent state-transition and input parameters	state transition and input parameters that depend on the input	1
+State-space	State space	2
+input-dependent latent state	latent state that depends on the input	1
+non-deep baseline	baseline without deep learning	1
+local-only model	model trained locally	1
+world-model head	world model head	1
+intensive-care	intensive care	1
+world-model architectures	world model architectures	1
+held-out cohort	separate test cohort	1
+held-out center	separate test center	1
+Patient-level split	Split by patient	1
+local-only training	training on local data only	1
+temporal-only ablation	ablation using time alone	1
+pose-extraction	pose extraction	1
+Differences are within-study only.	Differences are calculated within each study.	1
+Intake-cycle	Intake cycle	1
+Multi-channel	Multichannel	1
+fine-tuning	fine tuning	3
+IoT-engineering complement	IoT engineering complement	1
+abstract-only record	record available only as an abstract	5
+Patient-specific	Individualized	2
+oxygen-uptake	oxygen uptake	1
+blood-pressure	blood pressure	1
+twenty-one	21	1
+stride-length	stride length	1
+intake-cycle	intake cycle	1
+multi-channel	multichannel	1
+machine-learning	machine learning	3
+anomaly-detection	anomaly detection	1
+population-level	population level	1
+within-study difference	difference within the study	1
+second-reader	second reader	1
+Fine-tuning	Fine tuning	1
+data-assimilation	data assimilation	1
+differential-privacy	differential privacy	2
+local-only baselines	baselines trained locally	1
+centralized, local-only and federated models	centralized, local and federated models	1
+disease-progression model	disease progression model	1
+reinforcement-learning	reinforcement learning	1
+fine-tunes	fine tunes	1
+held-out episodes	separate test episodes	1
+held-out histories	separate test histories	1

@@ -1,0 +1,968 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{graphicx}
+\graphicspath{{figures/}{./}}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cite}
+\usepackage[utf8]{inputenc}
+\usepackage{url}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+\usepackage{booktabs}
+\usepackage{tabularx}
+% search-string column: ragged right and never hyphenated, so a string pastes exactly as printed
+\newcolumntype{S}{>{\raggedright\arraybackslash\hyphenpenalty=10000\exhyphenpenalty=10000}X}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+%% Search strings are printed as listings, not as a table: they must stay
+%% character-exact and paste-able, which table line breaking cannot guarantee.
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,
+  columns=fullflexible,keepspaces=true,frame=none,xleftmargin=0pt,aboveskip=4pt,belowskip=8pt}
+
+%% Float placement: let full-width tables share pages with body text.
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.88}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dblfloatpagefraction}{0.88}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+
+\begin{document}
+% Prefer intact words in narrow IEEE columns; allow hyphenation when necessary.
+\hyphenpenalty=350
+\exhyphenpenalty=200
+\emergencystretch=0.8em
+
+\title{Spatiotemporal Deep Learning for IoT-Enabled Digital Health: A Survey of Model Architectures, Deployment Constraints, and Digital Twins}
+
+\author{Xin~Xiang,~Hua~Fang,~Dengyi~Liu,~Ashikur~Nobel,~and~Honggang~Wang%
+\thanks{The authors are with the Graduate Computer Science and Engineering Department, Katz School of Health and Science, Yeshiva University, New York, NY 10016 USA (e-mail: xxiang@mail.yu.edu; julia.fang@yu.edu; dliu6@mail.yu.edu; anobel@mail.yu.edu; honggang.wang@yu.edu).}}
+
+\maketitle
+
+\begin{abstract}
+Human health evolves through the interaction of biological processes, behavior, and the physical and social environments in which people live. Wearable sensors, mobile devices, environmental monitoring, and electronic health records provide growing volumes of data that can help characterize these interactions across time and space. This survey connects spatiotemporal deep learning with Internet of Things (IoT) sensing, clinical prediction, and digital twins. We develop a taxonomy linking data characteristics and deployment constraints to model selection and clinical validation. We envision an integrated approach in which digital twins maintain individual health states using sensor observations, spatiotemporal foundation models learn from physiological and environmental data to support continuous monitoring, personalized prediction, and timely risk alerts, and federated learning enables collaboration without centralizing raw patient data. World models could further support the simulation of future health trajectories under different actions. In the original 22-study illustrative set, nine explicitly model spatial structure and none uses geographic coordinates. A targeted supplementary search identifies six provisionally eligible studies (five newly cited) and identifies a further coordinate-aware urban stress model. The original comparative results show generally modest gains under patient-separated validation and limited evidence for external generalization or deployment. These findings motivate a shift from isolated clinical prediction toward connected health systems that account for the environments in which individuals live and evolve. The survey follows a focused critical approach, informed by documented PubMed and IEEE Xplore original searches yielding 593 records that passed title and abstract screening rules, with a separate, purposively assembled set of 22 studies for detailed synthesis.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Spatiotemporal models, deep neural networks, digital health, Internet of Things, wearable sensing, edge computing, federated learning, digital twin, world models.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+\begin{table*}[!t]
+\centering
+\caption{Recent reviews adjacent to this survey, chosen purposively, not by an exhaustive survey search. $\bullet$ substantive coverage, $\circ$ partial coverage, -- not coded as a focus in the retained extraction. These marks describe scope, not quality. Coding and independent verification are described in Section~\ref{sec:verification}. IoT: IoT layer (acquisition tier); ST: spatiotemporal model families; App: clinical application; DT: digital twin; WM: world model; Priv: privacy; Edge: edge deployment; Data: datasets; Eval: evaluation.}
+\label{tab:related-surveys}
+
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.15cm}|c|c|c|c|c|c|c|c|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{0.95cm}|}
+\hline
+Review & IoT & ST & App & DT & WM & Priv & Edge & Data & Eval & Note & Ref. \\
+\hline
+Wang et al. & $\circ$ & $\bullet$ & $\circ$ & -- & -- & -- & -- & $\circ$ & -- & General ST mining; emphasis outside patient-specific deployment & \cite{wang2022deep} \\
+\hline
+Samani et al. & -- & $\bullet$ & $\circ$ & -- & -- & -- & -- & -- & $\circ$ & General prediction for physical systems & \cite{samani2026stdl} \\
+\hline
+Swinckels et al. & -- & -- & $\bullet$ & -- & -- & -- & -- & $\circ$ & $\circ$ & Longitudinal EHR; no sensing tier & \cite{swinckels2024ehr} \\
+\hline
+Busnatu et al. & $\bullet$ & -- & $\bullet$ & -- & -- & $\circ$ & -- & -- & -- & Biotelemetry devices; no model families & \cite{Busnatu2022} \\
+\hline
+Sun et al. & -- & $\circ$ & $\circ$ & -- & -- & -- & -- & $\bullet$ & $\bullet$ & Irregular medical series; temporal only & \cite{sun2026irregularmedical} \\
+\hline
+Wang et al. & $\bullet$ & -- & -- & $\bullet$ & -- & $\bullet$ & $\circ$ & -- & -- & Industrial IoT twins, not patient twins & \cite{Wang2023Survey} \\
+\hline
+Sel et al. & $\circ$ & -- & $\bullet$ & $\bullet$ & -- & $\circ$ & -- & $\circ$ & $\bullet$ & Verification, validation, and uncertainty for precision medicine & \cite{Sel2025VVUQ} \\
+\hline
+Zheng et al. & $\circ$ & -- & -- & $\bullet$ & $\bullet$ & $\circ$ & $\bullet$ & -- & -- & Mobile edge intelligence, not clinical care & \cite{Zheng2026DTtoWM} \\
+\hline
+Chen et al. & $\bullet$ & -- & $\bullet$ & $\bullet$ & -- & $\circ$ & -- & $\circ$ & $\circ$ & Generative human twins; no model comparison & \cite{chen2024genaitwin} \\
+\hline
+Amin \& Hossain & $\bullet$ & -- & $\bullet$ & -- & -- & $\circ$ & $\bullet$ & -- & -- & Edge-AI offloading; no model families or twins & \cite{amin2021edgeintel} \\
+\hline
+Nguyen et al. & $\circ$ & -- & $\bullet$ & -- & -- & $\bullet$ & $\circ$ & $\circ$ & -- & Federated aggregation; no spatiotemporal learning & \cite{nguyen2022FLsmarthealthcare} \\
+\hline
+Zhang et al. & $\bullet$ & $\circ$ & $\circ$ & -- & -- & $\circ$ & $\circ$ & $\bullet$ & -- & Wearable activity recognition; no twin layer & \cite{zhang2022harreview} \\
+\hline
+Gao et al. & $\bullet$ & -- & $\bullet$ & -- & -- & $\circ$ & $\circ$ & -- & $\circ$ & Closed-loop wearable sensing and therapy; no twin or world-model layer & \cite{gao2026closedloop} \\
+\hline
+Wimalasiri & -- & -- & $\circ$ & -- & $\bullet$ & -- & -- & -- & $\bullet$ & Verification framework; audit of nine imaging world models; no IoT tier & \cite{wimalasiri2026verifiable} \\
+\hline
+Chen et al. & -- & $\circ$ & $\bullet$ & $\circ$ & $\bullet$ & $\circ$ & -- & $\circ$ & $\circ$ & Medical world models (preprint); no acquisition or placement layer & \cite{chen2026medicalwm} \\
+\hline
+This survey & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & IoT-aware decision map (Fig.~\ref{fig:taxonomy}, Section~\ref{sec:constrainedselection}); within-study comparison; evidence stages & -- \\
+\hline
+\end{tabularx}
+
+\end{table*}
+
+Human beings live in changing physical and social environments, and their health reflects interactions among biological processes, behavior and exposure over a lifetime. Time describes how these conditions and their effects evolve, while space describes where they occur and how people, places and physiological structures are related. Research on the exposome emphasizes the importance of observing environmental and behavioral exposures throughout life, and smartphone sensing offers a way to capture mobility and activity together~\cite{yi2024phenotyping}. Temporal models can already forecast glucose from continuous glucose monitoring (CGM) histories~\cite{Li2020GluNet}. Yet activity, location, food environment and socioeconomic conditions can also shape glucose trajectories~\cite{McCullough2022Diet}. This motivates studying health in its spatial and temporal context rather than treating physiological measurements in isolation.
+
+The Internet of Things (IoT), spatiotemporal deep learning and digital twins offer complementary capabilities for pursuing this goal. Wearables, smartphones and ambient sensors can observe aspects of an individual's health and surroundings as they change. Spatiotemporal models can learn relationships across these observations to support personalized prediction and timely risk alerts. A medical digital twin can bring these capabilities together by maintaining a digital representation of an individual that is updated as new observations become available. Edge computing can support timely inference, and federated learning can enable collaboration without centralizing raw patient data, although further safeguards are needed to protect privacy~\cite{amin2021edgeintel,nguyen2022FLsmarthealthcare}. The first challenge in realizing this vision is to connect sensing with modeling. A CGM may record glucose every five minutes, whereas a clinical registry may record health indicators only at annual visits. Sampling rates, spatial structure, missing observations, connectivity and computing resources all influence what a model can learn and where it can be deployed.
+
+Selecting a suitable architecture does not establish that it improves health prediction. Spatial information may complement physiological histories, but its predictive value must be demonstrated rather than assumed. Among the original twenty-two illustrative studies, nine explicitly model spatial structure and none directly uses geographic coordinates. A targeted supplement identifies longitudinal models incorporating residential exposures and mobile behavior, as well as explicit geographic encoding for urban stress~\cite{vazifehdan2026ms,wang2026urbanstress}. This distinction matters because anatomical relationships and sensor layouts describe different aspects of health from the external environments in which individuals live. Moreover, predictive gains must be interpreted in light of each study's comparators, validation protocol and deployment conditions. The challenge is therefore not simply to build more complex models, but to establish when additional information and modeling complexity lead to reliable and practically useful predictions.
+
+Reliable prediction is itself only one component of continuous health management. A model that forecasts an outcome from a patient's history does not necessarily maintain a representation that remains synchronized with that patient. A medical digital twin requires the integration of observations, individual state updates and a feedback mechanism, together with evaluation of the resulting service. This raises a further question about which capabilities of current predictive systems can support such a twin and which still need to be developed. Beyond monitoring and forecasting, world models offer a possible way to simulate how an individual's health state might evolve under specified actions or changing conditions. Such simulations may inform clinical decisions, but forecasting trajectories under observed actions is not equivalent to identifying the effects of alternative interventions.
+
+Existing reviews address different parts of this progression. Table~\ref{tab:related-surveys} compares fifteen reviews and frameworks chosen to represent spatiotemporal learning, longitudinal clinical modeling, IoT and edge computing, digital twins, and world models. This comparison is purposive rather than exhaustive. Among the three reviews published in 2026, a medical world model review maps 98 sources and finds that most systems remain retrospective or preclinical~\cite{chen2026medicalwm}. A complementary framework examines nine imaging world models in terms of fidelity, stability over successive predictions and clinical plausibility~\cite{wimalasiri2026verifiable}. These perspectives are valuable, but the connection between what a sensing system can observe, what a model can reliably predict, how a patient-specific state can be maintained and what evidence is needed for clinical decisions remains insufficiently integrated across the reviews examined here. This survey addresses that gap through four related research questions.
+
+\emph{RQ1}: What spatiotemporal health and environmental data can connected digital health systems acquire, and how do their characteristics and deployment constraints guide the selection of deep learning models?
+
+\emph{RQ2}: Under what conditions does spatiotemporal deep learning improve clinical prediction, and what evidence supports the reliability of these improvements relative to each study's comparators and validation design?
+
+\emph{RQ3}: How can predictive models be extended to maintain a synchronized medical digital twin, and which of the required capabilities have been demonstrated?
+
+\emph{RQ4}: How do world models extend medical digital twins beyond conventional prediction to simulate future health trajectories under different actions, and what evidence is needed to support their use in clinical decision making?
+
+We make three contributions. First, we organize data types and model families around the conditions under which health measurements are collected and processed. The framework connects these stages, and Section~\ref{sec:constrainedselection} translates them into practical model selection criteria. Second, we synthesize evidence from twenty-two illustrative studies, distinguish the thirteen that meet all eligibility criteria on both readings from nine contextual studies, and assess whether the findings change when the analysis is restricted to the former. We compare performance within studies while considering validation design, missing data, uncertainty and resource use. We distinguish capabilities demonstrated in the selected studies from those motivated by model design. Third, we examine how predictive models can support digital twins (Section~\ref{sec:DT}) and explore the additional requirements for world models to inform clinical decisions. The targeted supplementary search broadens the evidence on environmental exposure and mobile phenotyping without treating the original and supplementary selections as a single independently verified sample.
+
+Section~\ref{sec:method} describes the review methodology. Sections~\ref{sec:data} and~\ref{sec:history} address data acquisition and model selection, and Section~\ref{sec:models} evaluates the clinical evidence for prediction. Sections~\ref{sec:DT} and~\ref{sec:world_model_dt} examine the progression from predictive models to digital twins and world models, respectively. Section~\ref{sec:synthesis} brings these findings together, discusses limitations and future research, and concludes.
+
+\section{Survey Methodology}
+\label{sec:method}
+The search and purposive selection serve different purposes (Fig.~\ref{fig:prisma}).
+
+\subsection{Type of Review and Rationale}
+This is a focused critical review, not an exhaustive systematic review. We select studies to illustrate diverse data types, models, clinical tasks and IoT deployments, and assess evidence within studies, not field-wide prevalence or pooled effectiveness.
+
+\subsection{Information Sources and Search Strategy}
+\label{sec:strings}
+We searched PubMed (11 September 2026) and IEEE Xplore (22 September 2026; re-run 29 September) for publications from 2015 to 2026. Two query arms combined spatiotemporal or digital twin/world model terms with deep learning and health terms, using PubMed title/abstract fields and IEEE Xplore document title and abstract. The exact five query strings, including an expanded IoT variant, dates and query logs are provided in audit file A14. We also traced citations via OpenAlex (3,472 distinct records; 15 additional records meeting the screening criteria), expanded the IoT terms and repeated the database searches on 22 October 2026. The latter update found 21 additional records passing screening (9 PubMed and 12 IEEE Xplore); these are not included in the historical count of 593. Targeted environmental and mobile-sensing searches on 8--9 December form a separate pilot (A18).
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  >=Latex, node distance=2.6mm,
+  bx/.style={draw, rounded corners=2pt, align=center, text width=80mm, inner sep=2.5pt, font=\footnotesize},
+  nr/.style={draw, dashed, align=center, text width=80mm, inner sep=2.5pt, font=\footnotesize\itshape}]
+\node[bx] (a) {Identified: PubMed 1{,}436; IEEE Xplore 1{,}209};
+\node[bx, below=of a] (d) {Title/abstract screened after type exclusions: PubMed 1{,}206; Xplore 1{,}161};
+\node[bx, below=of d] (e) {Passed screening: 593 $=$ 363 PubMed $+$ 230 Xplore only};
+\node[nr, below=of e] (f) {Illustrative set: 22. Twelve selected during drafting (3 in PubMed pool); ten selected from the pool. Independent verification: 13 meet all criteria; 9 provide context.};
+\foreach \u/\v in {a/d,d/e,e/f} {\draw[->] (\u) -- (\v);}
+\end{tikzpicture}
+\caption{Historical database screening and purposive selection, adapted from PRISMA reporting~\cite{page2021prisma}. The dashed box is not an exhaustive sample of the preceding pool. Detailed exclusion counts are in A09--A14; the October update and supplementary sets are reported separately.}
+\label{fig:prisma}
+\end{figure}
+
+\subsection{Eligibility Criteria and Screening}
+\label{sec:ieeescreen}
+Records passed title/abstract screening if they indicated (i) spatial and temporal structure or an explicit longitudinal temporal model, (ii) a clinical or public health task, and (iii) a quantitative result against a named baseline. One author screened and extracted the records. The 593 historical passes use PubMed-priority deduplication and are not full-text-confirmed studies. An AI-assisted check of 60 PubMed decisions yielded 62\% precision (95\% CI 41--79\%) and an 18\% false omission rate (95\% CI 9--33\%); this was not independent verification. The check does not establish IEEE Xplore accuracy (A09--A14).
+
+\subsection{Study Selection and Data Extraction}
+\label{sec:selection}
+Twenty-two illustrative studies (Table~\ref{tab:evidence}) were chosen to cover the taxonomy: twelve identified during drafting (three later retrieved by the query) and ten sampled from the 363 PubMed records. Selection stopped after three consecutive candidates added no new data type, model family, domain or IoT layer. The original drafting choices and candidate order cannot be reconstructed. Initial extraction covered 21 full texts and one abstract; another candidate lacked accessible full text and was excluded. We extracted dataset characteristics, performance and comparator, deployment metrics, validation splits, leakage, missingness, external evaluation, calibration, uncertainty, subgroup reporting, reproducibility, clinical validation and privacy/security (Fig.~\ref{fig:quality}; A02--A08).
+
+\label{sec:iotcomplement}
+\textit{Supplementary evidence.} Additional IoT searches and IEEE Xplore screening prioritized connected-device studies reporting latency, energy, memory, model size, bandwidth or device/edge execution. Of 58 candidates after device/resource filtering, six were retained; the October update added one, yielding seven engineering studies (C1--C7; A12--A15). Two report latency measured on named edge devices~\cite{trabelsi2025kdepilepsy,wang2026timesight}; the RRAM study has an unresolved energy inconsistency and reports estimates, not measurements~\cite{raghuraman2026cimecg} (details in A15 and supplementary methodology). The environmental pilot yielded 14 candidates, six provisionally eligible (five newly cited and one previously cited asthma study)~\cite{deznabi2024stress,wang2022firstgen,vazifehdan2026ms,zou2023mdd,lamichhane2023relapse,hwang2023asthma}. One coordinate-aware stress study remains contextual pending comparator verification~\cite{wang2026urbanstress}. Neither supplement is added to the original 22-study denominator; the pilot lacks independent full-text verification (A18).
+
+\subsection{Independent Verification and Evidence Assessment}
+\label{sec:verification}
+A co-author uninvolved in the original search or extraction independently coded 22 illustrative studies, seven engineering studies (two accepted manuscripts among the 29), and 15 reviews. Agreement among the 29 studies was 26/29 for IoT status, 25/29 for spatial structure, 22/29 for validation split and 25/29 for resource reporting; agreement for related-review scope was 109/135 marks. Disagreements were resolved using the second reader's coding; where comparators differed, the stronger reported comparator was used. Both readers agreed that 13 of 22 illustrative studies meet all three criteria; nine remain contextual. Two of seven engineering studies meet the criteria on both readings. The 13 agreed eligible studies need not be identical to the 13 linked to the search pool. We compare models within studies, distinguish measured from estimated resource use and perform a sensitivity analysis on the agreed core set. Unreported evidence is distinguished from negative findings and unclear protocols; intervals do not establish calibration, and an external dataset does not establish independent testing without adaptation.
+
+Study-level records, queries and verification worksheets are in A01--A18 (A16 unavailable); the baseline archive is at \url{https://github.com/Xin-Ray/survey}, tag \texttt{audit-2026-11-25}, with A18 and detailed methodology supplied separately. Historical search snapshots and candidate ordering cannot be fully reconstructed.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[>=Latex, font=\footnotesize,
+  stage/.style={draw=blue!55!black, fill=blue!5, rounded corners=2pt, text width=2.40cm, minimum height=1.68cm, align=center, inner sep=3pt},
+  note/.style={draw=black!30, dashed, rounded corners=2pt, text width=2.40cm, minimum height=1.48cm, align=center, inner sep=3pt, font=\scriptsize},
+  flow/.style={->,thick,draw=blue!55!black}]
+\node[stage] (s) at (0,0) {\textbf{1. Sensing}\\Signals and sampling\\\scriptsize Quality, memory, energy};
+\node[stage] (g) at (2.9,0) {\textbf{2. Communication}\\Link and gateway\\\scriptsize Data loss, delay, bytes};
+\node[stage] (e) at (5.8,0) {\textbf{3. Inference}\\Device, edge or cloud\\\scriptsize Error, calibration, latency};
+\node[stage] (t) at (8.7,0) {\textbf{4. Patient state}\\Identity and updates\\\scriptsize Freshness, recovery};
+\node[stage] (c) at (11.6,0) {\textbf{5. Decision support}\\Uncertainty and review\\\scriptsize Decision changes, overrides};
+\node[stage] (v) at (14.5,0) {\textbf{6. Evaluation}\\Patients, sites, periods\\\scriptsize Workflow and clinical impact};
+\foreach \u/\v in {s/g,g/e,e/t,t/c,c/v} {\draw[flow] (\u.east)--(\v.west);}
+\node[note] (n1) at (0,-2.0) {\textbf{Link too slow?}\\Summarize or infer locally.};
+\node[note] (n2) at (2.9,-2.0) {\textbf{Deadline cannot be met?}\\Infer locally or buffer.};
+\node[note] (n3) at (5.8,-2.0) {\textbf{Population prediction?}\\Validate by time or region.};
+\node[note] (n4) at (8.7,-2.0) {\textbf{State stale or invalid?}\\Abstain and seek review.};
+\node[note] (n5) at (11.6,-2.0) {\textbf{Ranking interventions?}\\Require causal evidence and prospective evaluation.};
+\node[note] (n6) at (14.5,-2.0) {\textbf{Claim of patient benefit?}\\Evaluate the full workflow prospectively.};
+\foreach \u/\v in {s/n1,g/n2,e/n3,t/n4,c/n5,v/n6} {\draw[black!45,dashed] (\u.south)--(\v.north);}
+\draw[flow,dashed] (v.north) -- ++(0,.42) -| (s.north);
+\node[fill=white,inner sep=2pt,font=\scriptsize] at (7.25,1.31) {Evaluation informs redesign};
+\end{tikzpicture}
+\caption{Proposed framework for connected health. The main path connects sensing, communication, inference and patient-level decision support to evaluation. Each stage lists examples of relevant measurements; dashed notes indicate conditions that change the design or the evidence needed. A population model need not maintain an individual patient state. The feedback arrow represents evaluation and redesign, not an empirically established clinical loop.}
+\label{fig:taxonomy}
+\end{figure*}
+
+\section{Spatiotemporal Data in Connected Digital Health}
+\label{sec:data}
+Connected health draws on observations of individuals and their surroundings. This section distinguishes the spatiotemporal structures of these data, examines the effects of acquisition conditions on data quality and availability, and reviews datasets used for health modeling.
+
+
+
+\subsection{Five Data Types and Where They Enter the Pipeline}
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig3.pdf}
+\caption{The five spatiotemporal data types of connected digital health and their record forms: (a) sparse events; (b) an ordered trajectory; (c) series at fixed sites; (d) a raster, the same gridded spatial field observed at regular times; (e) video, ordered image frames. Relational structure, such as brain connectivity or referral and sensor networks, is a layer over these types, not a sixth type.}
+\label{fig:fivecat}
+\end{figure}
+
+Health data can represent changes in space and time in several ways. Following prior work~\cite{wang2022deep,atluri2018stdm}, we distinguish five types (Fig.~\ref{fig:fivecat}). An \emph{event} records a location, time and event type, such as an outbreak report or a device alarm. A \emph{trajectory} traces the movement of an individual or device through successive locations. \emph{Point reference data} describe measurements at known locations, for example air quality recorded by a network of environmental sensors. A \emph{raster} represents a spatial field on a grid observed over time, as in functional magnetic resonance imaging (fMRI). \emph{Video} consists of ordered image frames, such as those obtained from ultrasound, endoscopy or ward cameras.
+
+These representations have different implications for connected systems (Fig.~\ref{fig:taxonomy}). An occasional event can be transmitted through a link with limited bandwidth, whereas video may require local processing or selective upload. Wearable trajectories sampled at high frequencies may also need summarization before transmission. Small models can run on microcontrollers~\cite{saha2022mcuml}; one reviewed study estimates 14\,kB of random-access memory (RAM) for an int8 network~\cite{verbiest2023gaitstride}. Thus the available hardware, not just the data representation, affects model choice. Relationships among sensors or anatomical regions can be encoded as a graph on top of these data types, rather than treated as a sixth type. Spatiotemporal graph neural networks (STGNNs) use such relationships directly.
+
+\subsection{What Counts as Spatial Modeling}
+\label{sec:spatial}
+Although our motivating question concerns the environments in which people live, direct modeling of these environments is limited in the reviewed studies. We therefore also examine spatial structures within the body, including medical images and EEG electrode layouts, to identify modeling principles that may inform future environmental health applications.
+
+Multiple measurements do not necessarily constitute spatial modeling. For example, an EEG model may process signals from many electrodes without using their physical positions or relationships. A model that explicitly aggregates information from neighboring electrodes makes a different assumption about the data. We therefore classify studies according to the spatial information used by the model, rather than the number of input channels. The categories are geographic coordinates (Geo), administrative regions (Adm), anatomical or image grids (Anat), and explicitly modeled relationships among sensors or body segments (Rel). We distinguish these from multiple channels without a spatial prior (MC) and temporal or longitudinal data alone (T).
+
+This distinction changes how we interpret the literature. Nine of the twenty-two studies model space explicitly: two use administrative regions, five use anatomical or image grids, and two use relational layouts. Eight use multiple channels without a spatial prior, and five model time alone (Table~\ref{tab:evidence}). None uses geographic coordinates or positions of people or devices in a built environment. Although all three groups are relevant to connected health, only the first directly addresses modeling spatial relationships. Restricting the analysis to the thirteen studies that meet all eligibility criteria on both readings yields seven with explicit spatial structure (four anatomical, two relational and one administrative), five with multiple channels and one with time alone. None uses geographic coordinates. Thus the distinction between multiple channels and explicit spatial modeling persists under the stricter selection. A controlled comparison is still needed to determine whether the spatial information improves prediction.
+
+\subsubsection{The environment as a source of spatial information}
+An anatomical grid describes relationships within the body; a geographic representation describes the surroundings in which behavior and exposure occur. These are different kinds of space, and both may matter to the same patient. For example, a study of 168 adults in the Washington State Twin Registry combined personal particulate matter sensors and GPS to capture exposure across daily activities~\cite{liu2025gps}. A smartphone substudy of two prospective cohorts collected location and movement data over an extended period~\cite{yi2024phenotyping}, illustrating how measurements of neighborhoods and personal behavior can be linked over time. These examples establish opportunities for measuring environmental context, rather than proving that a spatial deep network improves health prediction. The targeted supplement also distinguishes three levels of environmental information: mobility summaries, exposure values linked to residential locations, and explicit coordinate encoding. The latter is implemented by Wang et al., who encode GPS coordinates with multiscale Fourier features alongside urban images and minute-level exposures~\cite{wang2026urbanstress}. Residential exposure in the multiple sclerosis study is linked geographically during preprocessing, not evidence that its GRU explicitly models geographic relations~\cite{vazifehdan2026ms}. These examples lie outside the original twenty-two and do not change its counts. Location information also creates privacy risks and can introduce unequal observation coverage; neither a home address nor a GPS trace is a complete measure of exposure.
+
+\subsection{IoT Status, Irregularity and Missingness}
+\label{sec:iotstatus}
+We also code each study's evidence class by how its data were acquired. \emph{IoT-native} data are captured by a body-worn, ambient or consumer device that a deployment would use (N, ten studies). \emph{IoT-adaptable} data come from a clinical instrument whose signal has a portable form, such as electroencephalography (EEG) or magnetocardiography (A, four). \emph{Record-based} data are scanner imaging, registry or survey data that do not themselves establish a live IoT acquisition stream (R, eight). These are acquisition codes, not evidence of an operating networked service. We do not infer device readiness from architectural complexity. A model counts as running on a device only where the study measured it there.
+
+Acquisition explains much of the irregularity the models must handle. Health data are sparse and irregularly sampled, with missingness from non-compliance or operational limits~\cite{che2018grud}. Site-specific schedules produce uneven intervals, which violate standard temporal assumptions unless gaps are modeled explicitly~\cite{shukla2021irregular}. In IoT-native data the gaps have device causes: a flat battery, a removed wearable, a lost link or a broker that drops a message. These causes make missingness informative of the patient's own behavior. In record-based data, the gaps follow the visit protocol. Studies reporting their handling of missingness either impute (by interpolation, forward or backward filling, or the training mean) or exclude records or subjects. Eight state nothing, and none models missingness as a function of the device or the link.
+
+
+\begin{table*}[!t]
+\centering
+\caption{Dataset-description rows underlying the twenty-two illustrative studies. Some rows combine cohorts, so the 23 rows are not 23 independent datasets. Entries and access conditions are as reported; availability was not newly verified. ``n/r'': not reported. Sp.: spatial structure the study's model uses (Section~\ref{sec:spatial}).}
+\label{tab:datasets}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.0cm}|X|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{0.75cm}|>{\raggedright\arraybackslash}p{0.65cm}|>{\raggedright\arraybackslash}p{1.6cm}|>{\raggedright\arraybackslash}p{0.95cm}|}
+\hline
+Dataset (ID, study) & Population & Signal; device & Sampling; duration & Sp. & Fit & Access & Ref. \\
+\hline
+FIC intake cycles (E03 Kyritsis et al.) & 12 subjects, 21 meals & Wrist inertial; smartwatch & 100\,Hz; one meal & MC & D & Public & \cite{Kyritsis2019EatingBehavior} \\
+\hline
+MODMA EEG (E12 Liu et al.) & 53 subjects, 24 depressed & EEG; 128-channel net & 250\,Hz & Anat & -- & On application & \cite{2} \\
+\hline
+OpenNeuro ds002748 (E13 Zhang et al.) & 72 subjects, 51 depressed & Resting-state fMRI; 3\,T & TR 2.5\,s; 6\,min & Anat & -- & Public & \cite{9} \\
+\hline
+Two-site fMRI (E14 Kong et al.) & 277 subjects, two hospitals & Resting-state fMRI and T1; 3\,T & TR 2\,s; 8\,min & Rel & M & Private & \cite{4} \\
+\hline
+Thai district counts (E18 Thaipisutikul et al.) & 13 districts and national & Depression case counts; surveillance & Monthly; 70 points & Adm & -- & Public & \cite{3} \\
+\hline
+UVA/Padova, ABC4D, OhioT1DM (E01 Li et al.) & 20 virtual; 10 and 6 with type 1 diabetes & CGM, insulin, meals; Dexcom CGM & 5\,min; 8\,wk--180\,d & T & D, T & Mixed & \cite{Li2020GluNet} \\
+\hline
+Life-log CGM cohort (E02 Lim et al.) & 171 healthy adults & CGM and app log; Dexcom G7 & 15\,min; $\geq$12\,d & T & D, T & Not public & \cite{Lim2025VirtualCGM} \\
+\hline
+BRFSS and ACS counties (E19 Li et al.) & 3109 counties, 48 states & Survey prevalence and covariates & Annual, 2004--2011 & Adm & -- & Public & \cite{XiaoLi2016DiabetesSpatiotemporal} \\
+\hline
+Multicentre aortic CMR (E17 Bohoran et al.) & 376 patients, 424 scans & Cine CMR; 4 scanners, 3 centers & One cardiac cycle & Anat & M & On request & \cite{5} \\
+\hline
+ADNI (E20 Lin and Luo) & 1068 with mild cognitive impairment & Clinical and imaging-derived visits & 6--12\,mo; mean 3.3\,y & T & M & On application & \cite{lin2022deep} \\
+\hline
+NACC (E20 Lin and Luo) & 5261 with mild cognitive impairment & Clinical visit variables & About annual; 2.8\,y & T & M & On application & \cite{lin2022deep} \\
+\hline
+SRTR and UHN (E21 Nitski et al.) & 42\,146 and 3269 transplant recipients & Registry and laboratory records$^{\S}$ & 1--12\,mo; 5.8--8.0\,y$^{\S}$ & T & M & On request; no$^{\S}$ & \cite{nitski2021long} \\
+\hline
+Health ABC DXA (E22 Glaser et al.) & Over 3000 adults, over 15\,000 scans & Whole-body DXA, exam data & Up to 8 visits, 16\,y & Anat & -- & On request & \cite{glaser2022deep} \\
+\hline
+Cuffless-BP cohorts (E04 Liu et al.) & 305 subjects, three cohorts & ECG and PPG; clinical monitors & 1\,kHz; 10\,min & MC & D & Partly public & \cite{liu2024cignn} \\
+\hline
+SERF magnetocardiography (E16 Li et al.) & 2118 subjects, 983 with ischemia & Single-channel MCG; optically pumped magnetometer & One cardiac cycle & T & -- & Private & \cite{li2026edgeischemia} \\
+\hline
+Foot IMU strides (E05 Verbiest et al.) & 15 healthy adults, 4467 strides & Foot IMU with Cortex-M4F; OptoGait reference & 102.4\,Hz & MC & D & n/r & \cite{verbiest2023gaitstride} \\
+\hline
+WearGait-PD (E06 Herath et al.) & 181 subjects, 100 with Parkinson's & Body-worn IMUs; Movella DOT & 100\,Hz; walking bouts & Rel & D & Public & \cite{herath2026parkinson} \\
+\hline
+Smart-bed array (E07 Liu et al.) & 30 healthy adults & Accelerometer array in a mattress & 240\,Hz; staged postures & MC & D & On request & \cite{liu2025sleepposture} \\
+\hline
+Sit-to-stand videos (E08 Chan et al.) & 309 participants, 2063 videos & Smartphone video, pose & 30\,Hz & MC & D & n/r & \cite{chan2026sitstand} \\
+\hline
+Exercise cohort (E09 Wang et al.) & 21 adults & Heart rate, acceleration, gas exchange & 1\,Hz; graded test & MC & D & On request & \cite{wang2025vo2} \\
+\hline
+VIPL-HR (E10 Zhu et al.) & Public face-video set & Color face video; webcams & 25 frames/s & Anat & D & Public & \cite{zhu2024ippg} \\
+\hline
+Ninapro DB2 (E11 Lin et al.) & 40 subjects, 40 movements & Surface EMG array, data glove & 2\,kHz & MC & D & Public & \cite{lin2024smapen} \\
+\hline
+CHB-MIT; Kaggle AES and Melbourne (E15 Hussein et al.) & 22 scalp-EEG patients; intracranial: 5 dogs, 5 patients & Scalp and intracranial EEG; clinical systems & 256\,Hz to 5\,kHz & MC & M & Public & \cite{hussein2022seizure} \\
+\hline
+\multicolumn{8}{@{}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-4\tabcolsep\relax}@{}}{\footnotesize Fit denotes potential research use, not a demonstrated service: D device/edge evaluation; M multisite evaluation; T longitudinal patient-state research; -- not assigned. These labels do not establish synchronization or intervention effects. E01--E22: stable study identifiers shared with Table~\ref{tab:evidence} and the audit files. $^{\S}$Nitski et al.\ is assessed from its abstract, which confirms the two cohorts and their sizes; the marked descriptors come from the earlier extraction and are not verified here. Sp.: Adm administrative regions; Anat anatomical, voxel or image grid; Rel relational sensor layout encoded by the model; MC multichannel without a spatial prior; T temporal only. EEG: electroencephalography. fMRI: functional magnetic resonance imaging; TR: repetition time. CGM: continuous glucose monitoring. BRFSS: Behavioral Risk Factor Surveillance System; ACS: American Community Survey. CMR: cardiovascular magnetic resonance. ADNI: Alzheimer's Disease Neuroimaging Initiative; NACC: National Alzheimer's Coordinating Center. SRTR: Scientific Registry of Transplant Recipients; UHN: University Health Network. DXA: dual-energy X-ray absorptiometry. BP: blood pressure; ECG: electrocardiography; PPG: photoplethysmography. SERF: spin-exchange relaxation-free; MCG: magnetocardiography. IMU: inertial measurement unit. EMG: electromyography. AES: American Epilepsy Society.}
+\end{tabularx}
+\end{table*}
+\subsection{Data Quality and Harmonization}
+Before joint modeling the data must be made comparable, and the reviewed studies report this unevenly. The device level brings sensor calibration and drift. Clock skew and preprocessing can leak information if future observations or test-fitted parameters are used. The spatial level brings aggregation units and boundary changes. The system level brings site shift, identity resolution across a participant's devices and schema interoperability. At this level, the Health Level Seven (HL7) Fast Healthcare Interoperability Resources (FHIR)~\cite{ayaz2021fhir} and the IEEE 11073 device profiles~\cite{ieee11073std} are the usual anchors. Harmonized multi-site efforts show what is possible. iPAT aligns measurements with time indexes and site-level metadata across national trials~\cite{Fang2021iPAT}, and UK Biobank standardized acquisition and follow-up across its assessment centers~\cite{sudlow2015ukbiobank}. For environmental data, matching a residence or a GPS observation to an exposure field requires recording the spatial resolution, time window and linkage rule; uncertainty in that match is distinct from missing clinical measurements. The multiple sclerosis and urban stress examples illustrate visit-level exposure linkage and minute-level fusion, respectively~\cite{vazifehdan2026ms,wang2026urbanstress}.
+
+\subsection{Datasets Underlying the Synthesized Studies}
+\label{sec:datasets}
+
+Table~\ref{tab:datasets} describes the twenty-three dataset-description rows for the twenty-two studies. Some rows combine cohorts, and one study occupies two rows. Fourteen describe sensor signals or video sequences, thirteen with stated sampling intervals or rates (from 1\,Hz heart rate to 5\,kHz intracranial EEG) and one with a cardiac-cycle window but no stated sampling rate. Ten are IoT-native. The remaining nine are indexed by visit, scan or month. The largest populations are registries sampled on a clinic schedule, so population size and temporal resolution trade off across the set. These descriptors do not establish a dataset that validates the complete sensor-to-decision workflow. The supplement spans additional acquisition regimes: first-year mobile sensing in 180 students, a retrospective multiple sclerosis cohort with 535 patients and 4,022 visits, and mobile sensing in 63 patients with schizophrenia followed for up to a year~\cite{wang2022firstgen,vazifehdan2026ms,lamichhane2023relapse}. The contextual urban study reports 4,342 stress observations and 125,440 minute-level exposure records~\cite{wang2026urbanstress}. Record counts are not participant counts. These additional data are not part of Table~\ref{tab:datasets}.
+
+
+
+\subsection{Data Availability at Inference Time}
+\label{sec:acquisitioncontract}
+\label{sec:availability}
+Before selecting a model, researchers need to specify which measurements it will receive: channels, units, precision, sampling and arrival times, sensor geometry, window length and expected gaps. A regular array supports a convolutional prior, and a known relation supports a graph. Channel multiplicity alone supports neither. This is why EEG brain maps, functional-connectivity graphs and joint-angle sequences receive different spatial codes. Geometry used in preprocessing also differs from geometry encoded by the predictor: a pose extractor can use anatomy while the downstream model treats its outputs as independent channels. A replacement sensor or montage can change both signal meaning and topology. Evaluation should therefore test the actual acquisition conditions rather than matching array dimensions. 
+
+The available information also determines which clinical question the model can answer. A glucose forecast from previous CGM, glucose inference without current CGM and a risk update at a visit answer different questions, so their errors cannot rank architectures.
+
+Missingness enters at several stages (no sample acquired, a late packet, a failed preprocessing step, a rejected input), and the remedies differ. Retransmission recovers a stored packet but not an unmeasured observation. Imputation does not show that the mechanism is harmless. A replay should keep acquisition and arrival timestamps, masks and outages, and fit imputation and normalization on training data only. It should report error against gap duration and observation age, together with the fraction of intended opportunities that yield a valid output. Availability can differ by device ownership, mobility, lighting and gateway access, so complete-case evaluation can change the target population. The artificial independent noise tested by sMAPEN is narrower than block outages, device shift or nonrandom adherence. These are evaluation requirements, not measurements recovered for every illustrative study.
+
+\section{Spatiotemporal Deep Learning Methods for Connected Health}
+\label{sec:history}
+The data and acquisition conditions described above shape how models can learn spatial relationships and temporal dynamics in connected health. Methods from traffic forecasting and environmental sensing offer useful starting points, but health applications must account for patient heterogeneity, small cohorts, informative missingness and limited computing resources. This section traces the development of these architectures, examines how model families represent space and time, and develops a framework for choosing models under realistic acquisition and deployment conditions.
+
+\subsection{Historical Development}
+
+Spatiotemporal deep learning in healthcare moved from feed-forward models with hand-engineered spatial context~\cite{miotto2018deeplearning} to graph convolution for non-Euclidean relations and attention for long-range dependence~\cite{caroprese2018deepehr}. Since 2020 it has moved to Transformers, self-supervised learning and multimodal fusion~\cite{sun2026irregularmedical}. Statistical research has provided interpretable covariance structure and principled baselines for irregular observations and nonstationary spatial processes, including physics-informed convection-diffusion models and statistical deep learning syntheses~\cite{liu2022convectionDiffusion,wikle2023statisticalDeepLearning}. These remain the baselines against which a neural model's added complexity should be justified.
+
+\subsection{Foundational Architectures}
+\label{sec:foundations}
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Latex,box/.style={draw=blue!45!black,rounded corners=2pt,fill=blue!4,align=center,minimum height=0.55cm,text width=1.28cm}]
+\node[font=\small\bfseries] at (2.5,1.2) {Convolution and recurrence};
+\node[box] (a) at (.8,.45) {Image or\\signal};
+\node[box] (b) at (2.5,.45) {CNN\\features};
+\node[box] (c) at (4.2,.45) {RNN\\sequence};
+\draw[->] (a.east)--(b.west);\draw[->] (b.east)--(c.west);
+\node[font=\small\bfseries] at (8.0,1.2) {Graph neural network};
+\foreach \x/\y/\n in {6.0/.65/g1,6.8/.15/g2,7.3/.8/g3,8.0/.35/g4}{\node[circle,draw=blue!45!black,fill=blue!10,inner sep=2.5pt] (\n) at (\x,\y) {};}
+\draw (g1)--(g2)--(g3)--(g1) (g2)--(g4)--(g3);
+\node[box] (g5) at (9.5,.45) {Neighbor\\aggregation};\draw[->] (g4)--(g5);
+\node[font=\small\bfseries] at (13.8,1.2) {Transformer};
+\foreach \i in {0,1,2,3}{\node[draw=blue!45!black,fill=blue!10,minimum size=.25cm,inner sep=0pt] (t\i) at (11.8+\i*.44,.05) {};}
+\node[box,text width=1.9cm] (att) at (12.46,.8) {Self-attention};
+\foreach \i in {0,1,2,3}{\draw[->,thin] (t\i)--(att.south);}
+\node[box] (out) at (15,.55) {Contextual\\features};\draw[->] (att)--(out);
+\end{tikzpicture}\par\smallskip
+\includegraphics[width=.96\textwidth]{fig4_arch.pdf}
+\caption{Representative mechanisms for spatial and temporal learning (top), followed by five architectures for representation, generation and simulation (below). (a) The stacked autoencoder compresses an input into a latent code and reconstructs it. (b) The state-space model (Mamba) propagates an input-dependent hidden state through a selective scan. (c) The generative adversarial network (GAN) trains a generator against a discriminator. (d) The denoising diffusion probabilistic model (DDPM) learns to reverse a forward noising process. (e) The world model encodes an observation into a latent state, predicts the next latent state from it and an action, and aligns the prediction with a target encoding of the future observation, as in~\eqref{eq:wm}. Notation: in (a), $x$, $\hat{x}$ and $z$ denote input, reconstruction and latent code; in (b), $x_t$, $h_t$, $y_t$ and $A_t,B_t$ denote input, hidden state, output and input-dependent state-transition and input parameters at step $t$; $T$ is the sequence length. In (c), $p_{\rm data}$ and $p(z)$ are the data and noise distributions, $G$ is the generator, $D$ the discriminator and $\tilde{x}$ a generated sample. In (d), $x_0$ is clean data, $x_T$ the terminal noisy state, $q$ the forward transition and $p_\theta$ the learned reverse transition. The notation in (e) is defined below~\eqref{eq:wm}; $z_{t+1}$ there is the target encoding.}
+\label{fig:foundation_arch}
+\end{figure*}
+Figure~\ref{fig:foundation_arch} illustrates how models extract local features, aggregate related nodes, learn attention across observations, and represent or simulate latent dynamics. Graph neural networks~\cite{scarselli2009gnn} process a graph $G=(V,E)$ by message passing as in~\eqref{eq:gnn}.
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{equation}
+\begin{aligned}
+m_i^{(l)} &= \sum_{j \in \mathcal{N}(i)} f\bigl(h_j^{(l-1)}, h_i^{(l-1)}, e_{ij}\bigr),\\
+h_i^{(l)} &= \sigma\bigl(W m_i^{(l)} + b\bigr).
+\end{aligned}
+\label{eq:gnn}
+\end{equation}
+\par\smallskip
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\noindent\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\\midrule
+$G=(V,E)$ & Graph; node set $V$ and edge set $E$.\\
+$i,j;\ l$ & Target and neighbor nodes; layer index.\\
+$\mathcal N(i)$ & Neighbors of node $i$.\\
+$h_i^{(l)},h_j^{(l-1)}$ & Node representations at the indicated layers; $h_i^{(l-1)}$ is the previous target representation.\\
+$e_{ij}; f$ & Edge features; message function.\\
+$m_i^{(l)}$ & Aggregated messages at node $i$.\\
+$W,b;\sigma$ & Trainable weights, bias; activation function.\\
+\bottomrule
+\end{tabularx}\par}
+\smallskip
+\end{minipage}\par
+
+The first line aggregates neighbor messages and the second updates the target node. The graph convolutional network (GCN)~\cite{kipf2017gcn} and the graph attention network (GAT)~\cite{velickovic2018gat} differ in aggregation. Recurrent networks~\cite{rumelhart1986rnn} carry a hidden state through time, and long short-term memory (LSTM)~\cite{rnn_lstm} and gated recurrent unit (GRU)~\cite{cho2014gru} gates counter vanishing gradients. The Transformer~\cite{vaswani2017attention} replaces recurrence with self-attention at quadratic cost in sequence length. Autoencoders~\cite{hinton2006reducing} learn latent codes for anomaly detection and imputation. State-space models such as Mamba~\cite{gu2023mamba} propagate an input-dependent latent state in linear time. This motivates evaluating them on long CGM, electrocardiography (ECG), or EEG streams, but linear cost alone does not establish suitability for a device. Generative adversarial networks~\cite{goodfellow2014gan} and diffusion models~\cite{ho2020ddpm} can generate signals and impute missing observations. World models learn how an environment evolves so that actions can be evaluated by simulation~\cite{ha2018worldmodels}. Joint-embedding predictive architectures~\cite{lecun2022jepa,maes2026leworldmodel} encode $x_t$ to $z_t$ and predict the next latent state under action $a_t$ as in~\eqref{eq:wm}.
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{equation}
+\begin{aligned}
+z_t &= E_\theta(x_t),\\
+\hat{z}_{t+1} &= P_\phi(z_t, a_t),\\
+L &= \bigl\| \hat{z}_{t+1} - E_{\bar{\theta}}(x_{t+1}) \bigr\|^2 .
+\end{aligned}
+\label{eq:wm}
+\end{equation}
+\par\smallskip
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\noindent\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\\midrule
+$t;\ x_t,x_{t+1}$ & Time index; current and next observations.\\
+$z_t;\hat z_{t+1}$ & Current and predicted next latent states.\\
+$E_\theta,E_{\bar\theta}$ & Online and target encoders with parameters $\theta$ and $\bar\theta$.\\
+$P_\phi;\ a_t$ & Transition predictor with parameters $\phi$; action at time $t$.\\
+$L;\|\cdot\|^2$ & Prediction loss; squared Euclidean norm.\\
+\bottomrule
+\end{tabularx}\par}
+\smallskip
+\end{minipage}\par
+
+The encoder compresses observations; the predictor advances the state and the loss aligns the prediction with the future target encoding. Here an action-conditioned latent transition is the formulation considered for planning. State-space models can also include control inputs. Including an action as an input does not define a separate, mutually exclusive model class and does not make the predicted effects causal (Section~\ref{sec:causal}).
+
+\subsection{Spatiotemporal Model Families}
+\label{sec:families}
+Four families recur in spatiotemporal health modeling.
+
+\emph{Convolutional and recurrent hybrids (CNN-RNN).} A convolutional neural network (CNN) extracts features from each spatial snapshot $X_t$ (the spatial input at time $t$), and a recurrent neural network (RNN) learns how these features change over time. ConvLSTM instead incorporates convolution into the LSTM gates~\cite{shi2015convolutional}. These designs suit regular grids, such as sequences of medical images, but may struggle to capture dependencies over long periods.
+
+\emph{Spatiotemporal graph neural networks (STGNNs).} Sensors, hospitals or brain regions become nodes in a graph. The model aggregates information from neighbors as in~\eqref{eq:gnn}, using edge weights or attention coefficients $\alpha_{ij}$ (attention weights from neighbor $j$ to node $i$), and combines this with temporal layers. DCRNN~\cite{li2018dcrnn}, STGCN~\cite{yu2018spatio} and Graph WaveNet~\cite{wu2019graphwavenet} illustrate such combinations~\cite{shao2022longterm}. Graphs are useful when the spatial arrangement is not a regular grid. However, many designs assume that the graph remains fixed, an assumption that can fail when wearable devices join or leave a network.
+
+\emph{Transformers.} Attention learns relationships between spatial tokens and between observations over time. For $N$ spatial tokens and $T$ time steps, factorized attention~\cite{xu2020stransformer} reduces the interaction cost from $O((NT)^2)$ to $O(TN^2+NT^2)$, omitting embedding width. Sparse attention~\cite{zhou2021informer} can extend the temporal horizon. Because unrestricted attention does not impose local or graph structure, it may need more training data to learn these relationships, which is a challenge for small clinical cohorts.
+
+\emph{Three-dimensional CNNs and hybrids.} Three-dimensional kernels capture local patterns across spatial dimensions or across space and time. They are useful for volumetric images and video, including fMRI and echocardiography, but can require substantial memory for intermediate activations.
+
+\subsection{Irregular Time Series and Longitudinal Methods}
+\label{sec:longmethods}
+\begin{algorithm}[t]
+\caption{Spatiotemporal learning and synchronized inference in a connected deployment}
+\label{alg:pipeline}
+\footnotesize
+\begin{algorithmic}[1]
+\Require Streams $\{(t_k, s_k, x_k)\}$ per subject; graph $G$ or grid; horizon $H$; window $w$
+\State Split: choose subject, site, or later-time partition to match the intended claim; keep dependent records together
+\State Prepare: fit preprocessing only in training data; harmonize units and timestamps; build windows with masks and gap features; exclude information unavailable at prediction time
+\State Train: fit encoder $E_\theta$ (CNN-RNN, STGNN, Transformer or SSM, Fig.~\ref{fig:heatmap}) and head $\hat{y}_{t+H}$; compare against a non-deep baseline and a local-only model
+\State Evaluate: discrimination, calibration, subgroup performance, latency, memory and energy on the target tier
+\For{each new observation $x_{t}$ of subject $i$}
+  \State update latent state $z_t \gets E_\theta(x_{\le t})$ \Comment{synchronization}
+  \State issue $\hat{y}_{t+H}$ with an interval; route to a clinician if uncertainty is high or the input regime has changed
+  \If{a world-model head $P_\phi$ is present (proposed, Sec.~\ref{sec:world_model_dt})}
+    \State Offline research only: check action support; roll out candidate actions; record uncertainty and constraint failures; do not equate rollouts with identified effects or authorize actuation
+  \EndIf
+\EndFor
+\end{algorithmic}
+\par\smallskip\noindent\textit{Notation:} $k$ indexes observations; $t_k$, $s_k$ and $x_k$ are acquisition times, spatial identifiers and measured features. $G$ is the graph; $H$ is the forecast horizon and $w$ the input window. $i$ indexes subjects, $x_{\le t}$ is the available history, and $\hat y_{t+H}$ is the forecast. $E_\theta$, $z_t$ and $P_\phi$ have the meanings in~\eqref{eq:wm}; here the encoder receives a history rather than a snapshot.
+\end{algorithm}
+Irregular sampling is one of the main differences between health data and the applications for which many of these architectures were originally developed. Time-aware recurrent models reduce the influence of older observations as $\Gamma(\Delta t)=e^{-\Delta t/\tau}$~\cite{metzger2023crop}, where $\Gamma$ is the decay factor, $\Delta t$ is elapsed time and $\tau>0$ is a time constant in the same units. The ordinary differential equation RNN (ODE-RNN)~\cite{rubanova2019latent} evolves the hidden state continuously between observations~\cite{chen2018neural}. Attention and signature variants extend this to unevenly sampled intensive-care data~\cite{chen2023contiformer,morenopino2024rough}, and frequency designs such as FEDformer~\cite{zhou2022fedformer} and TimeMixer~\cite{timemixer} target periodicity. For longitudinal cohorts, mixed-effects models separate a fixed trend from random effects for individual patients. Deep additive mixed models replace their splines with a deep neural network while keeping the random effects. Transformer-based longitudinal models add temporal and personalized attention without manual specification. Algorithm~\ref{alg:pipeline} illustrates how these methods can be combined in a connected deployment. Its optional final step, the action-conditioned rollout of Section~\ref{sec:world_model_dt}, is included to illustrate its potential role; none of the reviewed health systems implements that step.
+
+\subsection{Assumptions, Costs and Evidence}
+\label{sec:tradeoffs}
+\begin{figure*}[!t]\centering
+\begin{tikzpicture}[x=1.83cm,y=.66cm,font=\scriptsize]
+\def\evidenceD{\shortstack{Shown}}
+\def\evidenceT{\shortstack{Potential}}
+\def\evidenceU{\shortstack{Not\\established}}
+\def\evidenceDn{\shortstack{Noise\\test only}}
+\def\evidencec{\shortstack{Other\\studies}}
+\def\colorD{blue!15}\def\colorT{yellow!12}\def\colorU{black!3}\def\colorDn{blue!6}\def\colorc{green!9}
+\foreach \x/\s in {2.4/Space,3.4/Irregular time,4.4/Stress tests,5.4/Device cost,6.4/External test,7.4/Intervals,8.4/Service} {\node[align=center,font=\scriptsize\bfseries] at (\x,0) {\s};}
+\foreach \y/\s in {1/CNN and hybrids,2/Recurrent hybrids,3/Graph models,4/Attention models,5/Bayesian reference,6/State space,7/Generative or diffusion,8/World models} {\node[anchor=west] at (-.05,-\y) {\s};}
+\foreach \y/\vals in {1/{D,T,Dn,D,U,D,U},2/{D,T,U,c,U,D,U},3/{D,T,U,U,U,U,U},4/{D,T,Dn,D,U,D,U},5/{D,T,U,U,U,D,U},6/{T,T,U,c,U,U,U},7/{T,T,U,U,U,U,U},8/{T,T,U,U,U,U,U}} {
+\foreach \val [count=\j from 0] in \vals {\pgfmathsetmacro{\xx}{2.4+\j}\edef\cellcolor{\csname color\val\endcsname}\node[draw=black!15,fill=\cellcolor,minimum width=1.72cm,minimum height=.60cm,align=center] at (\xx,-\y) {\csname evidence\val\endcsname};}}
+\end{tikzpicture}
+\caption{Evidence by model family. Shown means that at least one illustrative study reports the stated property. Potential refers to capabilities motivated by method papers, not yet established for these tasks. Noise test only indicates a limited test using artificial noise. Other studies indicates resource figures from additional engineering studies where illustrative evidence is not shown; C2 and C6 are the two studies on named edge devices. Intervals include performance or predictive intervals and do not imply complete calibration. External means an untouched external test, and service means an evaluated connected service. Rows overlap. A hybrid counts in every family it contains, and in each hybrid its convolutional or graph component carries the spatial prior. Studies supporting the displayed findings: Space: CNN and hybrids E10, E12, E17, E18, E22; recurrent hybrids E12, E17, E22; graph E06, E14; attention E13; Bayesian E19. Stress: E11, a multi-scale patching encoder coded in both rows. Device (a latency or memory figure on the implied class of device): CNN E01, E05; attention E11. Intervals: CNN E01, E22; recurrent E22; attention E20; Bayesian E19. Additional resource evidence: recurrent C1, C2; state space C3; CNN C6 (already marked Shown for the illustrative set). Rows are not prevalence estimates.}
+\label{fig:heatmap}\end{figure*}
+The architecture should reflect the structure of the measurements and the clinical question. For a regular image grid, convolution shares local features across space; a recurrent layer can then track changes between images. For sensor networks or brain regions, graph models are a more natural starting point because neighbors need not lie on a regular grid. A graph must represent a meaningful relationship: assigning edges to unrelated channels simply introduces an additional assumption. Attention is useful when distant observations or several modalities may interact, but it can require more data and computation than a model with an appropriate spatial prior.
+
+For a continuous physiological stream, a compact temporal CNN or recurrent network is a reasonable baseline, especially when the device has limited memory. Selective state-space models are candidates for long streams because their recurrent state can be updated efficiently, but irregular time intervals still need explicit treatment. In a clinical history with uneven visits, models that encode elapsed time or evolve a state between observations may be more suitable than those that assume a fixed interval. Autoencoders and generative models can assist with missing inputs, but reconstructed measurements introduce uncertainty that the final predictor must account for. These are design choices, not a ranking of predictive performance. Their costs depend on sequence length, graph density, precision, implementation and the target device.
+
+These properties describe what an architecture can do in principle. Fig.~\ref{fig:heatmap} separates them from what the twenty-two studies demonstrate. Convolutional components explicitly model space, both on their own and within recurrent hybrids. The attention network over an fMRI grid (E13), graph models and the Bayesian reference also use spatial structure. No recurrent layer does so on its own. Resource figures for the intended device class are reported only for convolutional models (two studies, one estimate) and an attention-based model (one measured timing).  The targeted supplement illustrates why the distinction also matters for geographic inputs: a recurrent encoder can process residential exposure values, whereas a geographic encoder combined with a recurrent network can represent coordinates and recent environmental dynamics~\cite{vazifehdan2026ms,wang2026urbanstress}. Neither result establishes that coordinate encoding alone improves prediction.
+
+The complementary engineering studies report additional latency figures in their full texts for recurrent and state-space models, on a named edge device for one distilled recurrent model and on a workstation or data center GPU otherwise (Section~\ref{sec:iotcomplement}). The assessed set does not establish robustness to operational missingness or to an independent external site without adaptation, nor an end-to-end service evaluation. The controlled test of sMAPEN with artificial noise provides more limited evidence~\cite{lin2024smapen}.
+
+\subsection{From Acquisition Conditions to Model Choice}
+\label{sec:decision}
+
+Section~\ref{sec:constrainedselection} turns the taxonomy into a selection aid. The first step is to determine the sampling frequency and where inference can run. Depending on the raw payload and the available budget, a constrained link or microcontroller may require feature extraction to take place on the sensing device. Records collected at clinical visits typically form shorter sequences, making the individual patient history the main source of temporal information. The second step is to identify the spatial structure available in the data. A sensor layout or anatomical grid justifies a spatial prior, and a set of channels without known geometry does not. The third step is to determine which validation and resource measurements are needed for the intended use. For predictions intended to generalize to new individuals, evaluation should separate participants. Population forecasting requires an appropriate test period or region. Deployment on a device also requires measurements of latency and memory on that device. The final column summarizes the limited evidence for these choices. Most rows rest on one to four studies, and the retained evidence does not establish all of the proposed verification conditions for any row.
+
+\subsection{Comparing Costs Under a Common Workload}
+\label{sec:workload}
+Computational complexity can be compared meaningfully only for a defined workload. With $T$ time steps, $N$ spatial nodes or tokens and $|E|$ graph edges, dense attention over all space-time tokens has interactions proportional to $(NT)^2$. A factorized spatial-then-temporal layer has interactions proportional to $TN^2+NT^2$, not $N^2+T^2$, which omits the number of positions at which each operation runs. Graph aggregation reduces the number of interactions when $|E|\ll N^2$, but building or learning a dense adjacency removes that advantage. Three-dimensional kernels can increase the memory required for intermediate activations. A recurrent or selective state-space model keeps a bounded state at inference, although training may store a long history. Training memory, inference memory, parameter storage and communication payload should therefore be reported separately, since a small parameter count does not guarantee a small peak activation. Sequence length must be interpreted together with the sampling frequency: 300 samples span five minutes at 1\,Hz but three seconds at 100\,Hz. Downsampling can remove the transient that defines the endpoint, and the window itself introduces a minimum delay before inference can begin.
+
+Hardware and workload also affect measured inference time. sMAPEN takes 97.93\,ms on a Raspberry Pi 4B, while the ischemia model takes 4.7\,ms on a desktop CPU~\cite{lin2024smapen,li2026edgeischemia}. These numbers cannot rank the architectures because signals, tasks, windows, devices and implementations all differ. Within sMAPEN, a faster but less accurate TCN is a meaningful tradeoff between speed and accuracy for that task. The stride study instead reports the memory required by its model~\cite{verbiest2023gaitstride}. A reproducible resource measurement states hardware, clock or power mode, runtime, precision, batch size, input dimensions, warm-up, and continuous or intermittent execution. It reports the distribution of inference times under load rather than only the fastest measurement, separates flash from peak RAM, and states the energy boundary (processor, sensing board, or gateway with radio). No universal threshold follows from the 22-study set.
+
+\subsection{Model Selection as a Constrained Decision}
+\label{sec:constrainedselection}
+The selection aid below filters candidates by endpoint, decision time, input contract, placement and target population, and states what must be verified before each is used.
+
+\begin{itemize}
+\item \textbf{Glucose forecasting from CGM.} Cadence 5--15\,min; spatial structure: None; link and placement: BLE to phone; phone or gateway. Candidates: Dilated CNN or TCN; time-aware RNN; state space. Verification before use: Subject-disjoint and later-period test with a gap; calibrated prediction intervals; latency on the phone~\cite{Li2020GluNet,Lim2025VirtualCGM}
+\item \textbf{Movement, gait and eating from body-worn IMUs.} Cadence 100\,Hz; spatial structure: Channels of one sensor (MC) or a body-segment layout (Rel); link and placement: BLE; summaries on the device. Candidates: int8 CNN; graph over segments where several sites are worn. Verification before use: Pathological cohort, subject-disjoint; latency and memory measured on the device~\cite{Kyritsis2019EatingBehavior,verbiest2023gaitstride,herath2026parkinson}
+\item \textbf{Cardiorespiratory signals (ECG, PPG, heart rate).} Cadence 1\,Hz--1\,kHz; spatial structure: Channels (MC); link and placement: BLE or Wi-Fi; wearable or gateway. Candidates: CNN-RNN; graph over signal features. Verification before use: Device-standard error limits against an ambulatory reference; held-out cohort~\cite{liu2024cignn,wang2025vo2}
+\item \textbf{Home ambient and camera sensing.} Cadence 25--240\,Hz; spatial structure: Sensor channels (MC) or image grid; link and placement: Wi-Fi; edge box; images kept local. Candidates: CNN; 3D-CNN; pose-based networks. Verification before use: Subject-disjoint under home conditions (view, light, bed); latency on the edge box~\cite{liu2025sleepposture,chan2026sitstand,zhu2024ippg}
+\item \textbf{Neural and cardiac signals moving to portable devices (EEG, MCG, EMG).} Cadence 250\,Hz--5\,kHz; spatial structure: Montage or electrode array; link and placement: Clinic network; edge in the clinic. Candidates: CNN-GRU; ViT; graph networks. Verification before use: Segment- and repetition-level leakage excluded; cross-site test; latency on the target board~\cite{2,hussein2022seizure,li2026edgeischemia,lin2024smapen}
+\item \textbf{Imaging sequences (fMRI, CMR, DXA).} Cadence Scan or visit; spatial structure: Voxel or anatomical grid; link and placement: Hospital network; scanner-side or cloud. Candidates: 3D-CNN; ConvLSTM; spatiotemporal GCN. Verification before use: Patient-level split; held-out center without adaptation~\cite{9,4,5,glaser2022deep}
+\item \textbf{Longitudinal records.} Cadence Months; spatial structure: None; link and placement: Batch EHR exchange (FHIR); cloud, per visit. Candidates: Longitudinal Transformer; deep joint model; state space. Verification before use: Unadapted external registry; calibration curves at each horizon~\cite{lin2022deep,nitski2021long}
+\item \textbf{Population surveillance.} Cadence Monthly or annual; spatial structure: Administrative regions; link and placement: Batch; cloud. Candidates: Bayesian spatiotemporal; CNN; STGNN. Verification before use: Temporal hold-out; spatial cross-validation; posterior coverage~\cite{3,XiaoLi2016DiabetesSpatiotemporal}
+\end{itemize}
+
+\noindent\emph{Worked example.} Take 30-minute glucose forecasting from a CGM. Cadence is 5\,min and there is no spatial structure, so graph and grid families are excluded and the candidates are temporal. The link is BLE to a phone, so the model must run there. The evidence in Table~\ref{tab:evidence} is a dilated CNN at 19.28\,mg/dL against 21.54 for an autoregressive baseline, timed at 6\,ms on a phone~\cite{Li2020GluNet}, validated within subjects across time. A subject-disjoint test, coverage of the displayed interval and energy on the phone remain to be shown before use.
+
+\noindent TCN: temporal convolutional network. BLE: Bluetooth Low Energy. EHR: electronic health record; FHIR: Fast Healthcare Interoperability Resources. Other abbreviations as in Tables~\ref{tab:datasets} and~\ref{tab:evidence}.
+\par\noindent\begin{minipage}{\columnwidth}
+\noindent A proposed constrained comparison is given by~\eqref{eq:selectionbudget}.
+\begin{equation}
+\begin{aligned}
+\min_{m,p}\quad &\widehat{\mathcal{L}}_{\mathrm{target}}(m,p)\\
+\text{subject to}\quad &L_{95}(m,p)\leq L_{\max},\\ &M(m,p)\leq M_{\max},\\
+&E(m,p)\leq E_{\max},\\ &B(m,p)\leq B_{\max}.
+\end{aligned}
+\label{eq:selectionbudget}
+\end{equation}
+\par\smallskip
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\noindent\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\\midrule
+$m,p$ & Candidate model and inference placement.\\
+$\widehat{\mathcal L}_{\rm target}$ & Estimated loss under target validation protocol.\\
+$L_{95}; L_{\max}$ & 95th-percentile end-to-end latency; limit.\\
+$M; M_{\max}$ & Peak working memory; limit.\\
+$E; E_{\max}$ & Energy use; limit for the same workload.\\
+$B; B_{\max}$ & Transmitted bytes; limit over the same interval.\\
+\bottomrule
+\end{tabularx}\par}
+\smallskip
+\end{minipage}\par
+
+The objective selects a model and placement with the lowest estimated loss among configurations satisfying all four resource limits. Budgets are use-case inputs, not clinical thresholds derived here. Feasibility also needs adequate availability and a justified abstention policy. Matched baselines isolate the source of a gain: persistence or autoregression for temporal value, a statistical spatial model or temporal-only ablation for geometry, and local-only training for federation. Giving a multimodal model more inputs than its comparator confounds information with architecture. Compressed artifacts must be re-evaluated, because unchanged mean accuracy does not preserve calibration, minority-class performance or robustness~\cite{5,verbiest2023gaitstride}.
+
+\subsection{Joint Predictive and Service Evaluation}
+\label{sec:jointservice}
+An offline model is evaluated conditional on a complete input window. A connected service must also obtain the window, process it on time and decide whether the result is still valid when delivered. Excluding difficult or delayed windows can make a model look better without informing users better. A slightly weaker local model, however, may answer during an outage when a remote one cannot. We therefore propose recording every scheduled prediction opportunity. Let $V_i$ indicate that opportunity $i$ produced an output meeting prespecified input-quality, freshness, timing and identity conditions. For $K$ opportunities, report both quantities in~\eqref{eq:servicecoverage}.
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{equation}
+\begin{aligned}\widehat{\rho}&=\frac{1}{K}\sum_{i=1}^{K}V_i,\\
+\widehat{e}_{\mathrm{valid}}&=
+\frac{\sum_{i=1}^{K}V_i\,O_i\,\ell_i}{\sum_{i=1}^{K}V_i\,O_i}.\end{aligned}
+\label{eq:servicecoverage}
+\end{equation}
+\par\smallskip
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\noindent\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\\midrule
+$K; i$ & Total scheduled prediction opportunities; index.\\
+$V_i\in\{0,1\}$ & Valid output indicator under the declared rule.\\
+$O_i\in\{0,1\}$ & Observed outcome indicator.\\
+$\ell_i$ & Task loss for a valid, labelled output.\\
+$\widehat\rho$ & Fraction of opportunities with a valid output.\\
+$\widehat e_{\rm valid}$ & Mean loss among valid, outcome-observed outputs.\\
+\bottomrule
+\end{tabularx}\par}
+\smallskip
+\end{minipage}\par
+
+The first measure reports service availability; the second reports predictive error conditional on valid, labelled outputs. The two denominators are deliberately different. Every scheduled opportunity stays in $\widehat{\rho}$, whereas $\widehat{e}_{\mathrm{valid}}$ is defined only over opportunities that produced a valid output \emph{and} have an observed outcome, since a loss is undefined without a label. Label availability $\frac{1}{K}\sum_i O_i$ and the delay between prediction and label should be reported separately, because a service can be highly available and still be evaluable on few opportunities. If $\sum_i V_iO_i=0$, the error term is undefined and should be reported as such rather than as zero. Coverage $\widehat{\rho}$ describes availability under the declared rule, not clinical benefit. The term $\widehat{e}_{\mathrm{valid}}$ describes labelled accepted outputs, which can differ systematically from the target population. If labels are ascertained more often for monitored, adherent or hospitalized participants, the error term is estimated on a selected subset, and that selection should be described alongside it. A rejection analysis should separate an absent measurement, an expired observation, a missed deadline, an unsupported input regime and a deliberate abstention. These causes call for different remedies and can co-occur. A power outage hits sensor, link and inference together, so marginal availabilities should not simply be multiplied. Time-resolved reports (length of invalid intervals, recovery after disconnection, error against observation age) distinguish a service that misses one long period from one that misses scattered opportunities. Both terms of~\eqref{eq:servicecoverage} should also be reported within prespecified subgroups, since camera extraction failures, adherence and gateway access vary across participants. In an offline replay, the same timestamped trace, with the same disruptions, can be sent to device, gateway and server configurations. Each then produces predictions, validity flags and resource measurements for identical opportunities. The replay links an architectural advantage to deployment conditions, but it does not replace an external cohort or an impact study.
+
+\subsection{Applying the Decision Framework to Three Workflows}
+\label{sec:workedchoices}
+The following design analyses apply the framework to conditions illustrated by the reviewed studies; they are not new experiments or treatment recommendations.
+
+\emph{A wearable forecast with intermittent connectivity.} The raw-rate budget of~\eqref{eq:rawrate} decides whether the signal can leave the wearable. Peak memory and energy decide whether inference can stay there. A dilated CNN or small recurrent model suits a short regular window. Elapsed-time features become necessary when gaps are part of the served input. Here a state-space model is a candidate to benchmark, not a demonstrated device solution. GluNet forecasts from previous glucose, whereas the virtual-CGM study infers glucose without current CGM~\cite{Li2020GluNet,Lim2025VirtualCGM}. Because the information sets differ, a fair placement experiment fixes one regime and replays measured gaps. It records whether a forecast was possible, how old its inputs were and how error changed after reconnection.
+
+\emph{A camera workflow that transmits derived motion.} Converting smartphone video into joint-angle sequences reduces transmission and image retention but changes what the predictor sees. In the sit-to-stand example~\cite{chan2026sitstand}, landmarks in the video do not mean that the downstream temporal convolution encodes skeletal adjacency. A matched-channel ablation tests whether adjacency adds information, and a separate experiment tests pose-extraction quality and availability. Latency must include capture, landmark extraction, filtering, prediction and display. Subject-level splits keep a person's trials together. A home-use claim also needs the intended camera placement, lighting, mobility limits and the rate of failed extractions.
+
+\emph{A model that combines clinical visits with wearable summaries.} Adding weekly wearable summaries to a longitudinal risk model does not make it a synchronized twin. The comparison is clinical history alone versus history plus the stream at the same decision times, retaining device availability, summary age and ownership-related missingness. If the stream exists only for a subgroup, complete-case gains do not transfer to the full population. Serial DXA and registry studies show accumulating-history prediction~\cite{glaser2022deep,lin2022deep,nitski2021long}, not the value of an unmeasured stream. A linked deployment would still need identity matching, time alignment, freshness, external calibration and a frozen-model external test. For an environmental extension, join the clinical history to only exposure estimates available at each decision time. Compare a clinical-only predictor with residence-linked and mobility-linked alternatives under the same patient split. The multiple sclerosis study provides a visit-level example~\cite{vazifehdan2026ms}; the coordinate-aware stress study provides a short-window example, not evidence of long-term disease forecasting~\cite{wang2026urbanstress}.
+
+\section{Spatiotemporal Models in Digital Health}
+\label{sec:models}
+\begin{table*}[!t]
+\centering
+\caption{Integrated evidence for the twenty-two illustrative studies and the IoT-engineering complement, grouped by task. Score pairs use the displayed precision, and each difference is computed from the pair shown. Values are not comparable across rows. Comparator types (matched baselines, ablations, literature values, reference instruments) support different inferences. E01--E22 form the illustrative set; thirteen meet all eligibility criteria on both readings and nine provide contextual evidence, as described in the methodology. $^{\dagger}$Ten were selected from the PubMed screening pool; twelve were identified during drafting. C1--C7 are complement records, screened on abstracts, assessed in full text (audit file A15) and not counted among the 22.}
+\label{tab:evidence}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{0.4cm}|>{\raggedright\arraybackslash}p{0.7cm}|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|X|>{\raggedright\arraybackslash}p{1.45cm}|>{\raggedright\arraybackslash}p{0.95cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{0.62cm}|}
+\hline
+Study & IoT & Space & Model & Task and result & Comparator and difference & Validation & Intervals; groups & Resources & Ref. \\
+\hline
+\multicolumn{10}{|l|}{\emph{Glycemic forecasting and inference}} \\
+\hline
+E01 Li & N & T & Dilated CNN (GluNet) & 30-min forecast, OhioT1DM; RMSE 19.28\,mg/dL & ARX 21.54; $-2.26$ & Same patients; later time & PI$^{*}$ & Phone, 6\,ms & \cite{Li2020GluNet} \\
+\hline
+E02 Lim & N & T & BiLSTM $+$ attention & Glucose inference; RMSE 19.49\,mg/dL & Own ablation 19.74; $-0.25$; ablation better at 15--45\,min$^{\ddagger}$ & Later time & -- & -- & \cite{Lim2025VirtualCGM} \\
+\hline
+\multicolumn{10}{|l|}{\emph{Detection and estimation from wearable, ambient or camera sensing}} \\
+\hline
+E03 Kyritsis & N & MC & CNN $+$ LSTM & Intake-cycle detection; F1 0.913 & Authors' prior method 0.878; $+0.035$ & New patients & -- & 3.2\,s/meal, server GPU & \cite{Kyritsis2019EatingBehavior} \\
+\hline
+E04 Liu$^{\dagger}$ & A & MC & Causality-informed STGNN & BP, internal set; MAD 3.20/1.85\,mmHg & GRU 3.97/2.04; $-0.77$/$-0.19$ & New patients; other cohort & --; Sg & -- & \cite{liu2024cignn} \\
+\hline
+E05 Verbiest$^{\dagger}$ & N & MC & int8 CNN on MCU & Stride length; bias 0.07 $\pm$ 4.3\,cm & None on the same data & New patients & -- & MCU, 14\,kB RAM; estimated & \cite{verbiest2023gaitstride} \\
+\hline
+E06 Herath$^{\dagger}$ & N & Rel & Pretrained ST graph encoder & PD detection; balanced acc.\ 0.834, AUC 0.842 & XGBoost 0.814, $+0.020$ (n.s.); random forest AUC 0.898, $-0.056^{\ddagger}$ & New patients & --; Sg & -- & \cite{herath2026parkinson} \\
+\hline
+E07 Liu$^{\dagger}$ & N & MC & Parallel CNN, accelerometer array & Sleep posture; acc.\ 98.42\% & ShuffleNetV2 92.16\%; $+6.26$ pts & Records & -- & -- & \cite{liu2025sleepposture} \\
+\hline
+E08 Chan$^{\dagger}$ & N & MC & STS Dynamics Net & Knee OA detection; AUC 0.7759 & FCN 0.7231, $+0.0528$; marker motion capture 0.7855, $-0.0096$ (n.s.)$^{\ddagger}$ & New patients & --; Sg & -- & \cite{chan2026sitstand} \\
+\hline
+E09 Wang$^{\dagger}$ & N & MC & CNN-LSTM $+$ attention & Oxygen uptake; $R^2$ 0.9621 & Nearest attention variant 0.9586; $+0.0035$ & New patients & -- & -- & \cite{wang2025vo2} \\
+\hline
+E10 Zhu$^{\dagger}$ & N & Anat & CNN $+$ temporal shift & SpO$_2$; MAE 1.10\%, RMSE 1.19\% & MMFM MAE 1.04, $+0.06^{\ddagger}$; RMSE 1.48, $-0.29$ & Not stated & -- & -- & \cite{zhu2024ippg} \\
+\hline
+E11 Lin$^{\dagger}$ & N & MC & Multi-scale patching encoder & Hand kinematics; $R^2$ 0.8163 & sBERT 0.6276; $+0.1887$ & Records & -- & Pi 4B, 97.93\,ms & \cite{lin2024smapen} \\
+\hline
+
+\multicolumn{10}{|l|}{\emph{Classification and segmentation from clinical instruments}} \\
+\hline
+E12 Liu & A & Anat & CNN $+$ GRU brain map & Depression, EEG; acc.\ 89.63\% & L-TCN 86.87\%; $+2.76$ pts & Not stated & -- & -- & \cite{2} \\
+\hline
+E13 Zhang & R & Anat & STANet & Depression, fMRI; acc.\ 82.4\% & Own ablation 79.5\%; $+2.9$ pts & New patients & -- & -- & \cite{9} \\
+\hline
+E14 Kong & R & Rel & Spatiotemporal GCN & Depression, fMRI; acc.\ 84.1\% & Comparators in a figure only & New patients; other cohort & -- & -- & \cite{4} \\
+\hline
+E15 Hussein$^{\dagger}$ & A & MC & Multi-channel ViT & Seizure prediction, CHB-MIT; sens.\ 99.8\% & Literature 99.7, $+0.1$; Kaggle AES 90.3 vs 94.2, $-3.9^{\ddagger}$ & Not stated & -- & -- & \cite{hussein2022seizure} \\
+\hline
+E16 Li$^{\dagger}$ & A & T & Phase-space CNN fusion & Ischemia screening, MCG; AUC 0.865 & 1D-CNN 0.857, $+0.008$, 2.6$\times$ faster & New patients & -- & Desktop CPU, 4.7\,ms & \cite{li2026edgeischemia} \\
+\hline
+E17 Bohoran & R & Anat & Pruned BConvLSTM U-Net & Aortic segmentation, CMR; Dice 0.989 & Unpruned 0.980; $+0.009$ & Not stated & -- & Energy, CO$_2$e & \cite{5} \\
+\hline
+\multicolumn{10}{|l|}{\emph{Population-level forecasting and mapping}} \\
+\hline
+E18 Thaipisutikul & R & Adm & Multivariate CNN & National depression counts; MAE 449.7 & SARIMAX 518.4; $-68.7$ & Later period & -- & -- & \cite{3} \\
+\hline
+E19 Li & R & Adm & Bayesian spatiotemporal & Diabetes prevalence mapping & Not applicable; estimation only & No holdout & CrI & -- & \cite{XiaoLi2016DiabetesSpatiotemporal} \\
+\hline
+\multicolumn{10}{|l|}{\emph{Longitudinal risk prediction}} \\
+\hline
+E20 Lin and Luo & R & T & TransformerJM & Dynamic survival; iAUC 0.890/0.812 & MATCH-net 0.895/0.825; $-0.005$/$-0.013^{\ddagger}$ & New patients; other cohort & Brier, CI & -- & \cite{lin2022deep} \\
+\hline
+E21 Nitski & R & T & Transformer & 1/5-yr mortality, SRTR; AUROC 0.804/0.733 & Abstract: four deep models vs logistic regression, Transformer best ($p<0.0001$); UHN only after fine-tuning & Abstract; other cohort & 99\% CI & -- & \cite{nitski2021long} \\
+\hline
+E22 Glaser & R & Anat & DenseNet $+$ RNN & All-cause mortality; AUROC 0.79 & Metadata sequence 0.76; $+0.03$ & New patients & CI; Sg & -- & \cite{glaser2022deep} \\
+\hline
+\multicolumn{10}{|l|}{\emph{IoT-engineering complement (full-text assessed; outside the 22; Section~\ref{sec:iotcomplement})}} \\
+\hline
+C1 Bhatti & N & MC & CNN-LSTM $+$ attention & Fall phases; F1 0.98 & Kiran et al.\ 97.0\% (literature) & Not stated & -- & 20\,ms, workstation & \cite{bhatti2025falls} \\
+\hline
+C2 Trabelsi & A & MC & Distilled CNN-BiGRU & Seizure prediction; acc.\ 97\% & Teacher 99\%; $-2$ pts & Records & -- & Pi 4: 153\,ms CPU & \cite{trabelsi2025kdepilepsy} \\
+\hline
+C3 Kim and Gahm & A & MC & Cross-gated Mamba & EEG events; bal.\ acc.\ 0.5780 & BIOT 0.5123; $+0.0657$ & New patients & -- & 260 vs 281\,ms, server GPU & \cite{kim2026cgmeeg} \\
+\hline
+C4 Chu & A & MC & Spiking network & ECG, MIT-BIH; acc.\ 95.34\% & RSNN$+$SVM 95.5\%; $-0.16^{\ddagger}$ & Not stated & -- & 24.6\,kFLOPs, estimated & \cite{chu2021neuromorphicecg} \\
+\hline
+C5 Huynh & N & T & ResNet $+$ Transformer & AF, CinC 2017; acc.\ 98.33\% & TransMixer-AF 96.59\%; $+1.74$ & New patients & -- & 0.77\,ms; 184K parameters & \cite{huynh2026afdetect} \\
+\hline
+C6 Wang & A & Anat & Factorized 3D CNN & Assay partitions; F1 0.968 & YOLO-MF-EF 0.960; $+0.008$ & Records & -- & 113\,ms/stack, Jetson Orin Nano & \cite{wang2026timesight} \\
+\hline
+C7 Raghuraman & A & MC & Event-driven CNN, in-memory chip & Arrhythmia, MIT-BIH; acc.\ 98.61\% & ResNet CNN 93.4\%; $+5.21$ & Records & -- & 5\,$\mu$s; not measured & \cite{raghuraman2026cimecg} \\
+\hline
+\multicolumn{10}{@{}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-4\tabcolsep\relax}@{}}{\scriptsize IoT: N IoT-native, A IoT-adaptable, R record-based (Section~\ref{sec:iotstatus}). Sp.: as in Table~\ref{tab:datasets}. Validation: New patients means participants were kept separate between training and testing; Records includes repetitions or samples. Other cohort refers to pooled, refitted or otherwise adapted evaluation, not independent external testing. Not stated means the split unit was unclear; Abstract indicates assessment from the abstract only. UQ; Sg: PI prediction, CI confidence and CrI credible interval, Brier integrated Brier score, Sg subgroup analysis; $^{*}$interval only, not full calibration. $^{\ddagger}$the comparator is better. Resource: as reported, never inferred from the architecture. Remaining abbreviations follow Table~\ref{tab:datasets}.}
+\end{tabularx}
+\end{table*}
+The clinical value of spatiotemporal modeling depends on which aspect of a patient's health is being observed and what decision the resulting prediction should support. A short-term glucose forecast, a movement assessment and a population disease forecast use different measurements and predict different outcomes. We organize the implemented systems in Table~\ref{tab:evidence} by these tasks, covering work published between 2016 and 2026. Within each study, we distinguish matched baselines from ablations, instrument references and previously published results that may use different protocols. Missing results are reported separately from unfavorable results.
+
+Two issues recur across applications. Individual monitoring and population surveillance require different evaluation designs, even when they concern the same disease. Furthermore, predictive accuracy does not indicate whether a model can operate in a connected system. Six of the twenty-two studies report some information about model cost or latency~\cite{5,Li2020GluNet,verbiest2023gaitstride,lin2024smapen,li2026edgeischemia,Kyritsis2019EatingBehavior}; one reports only offline processing time per meal on a server~\cite{Kyritsis2019EatingBehavior}. Three report figures for the intended class of device (a phone, microcontroller or portable board)~\cite{Li2020GluNet,verbiest2023gaitstride,lin2024smapen}, although the microcontroller latency and memory figures are estimates rather than measurements. None reports sustained data rate, bandwidth, connectivity assumptions or an update strategy, or evaluates the complete connected service. The possible placements discussed in Fig.~\ref{fig:taxonomy} and Section~\ref{sec:constrainedselection} should therefore be understood as design guidance rather than reported deployments.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{fig_quality.pdf}
+\caption{Per-study reporting and evidence quality. Across the 22 studies, none reports a calibration curve or establishes independent external testing without model adaptation. Eleven describe evaluation on separate participants within a cohort. Glyphs: filled, reported by the study, including an explicit absence such as a single cohort; open, not reported; crossed, unclear in the source; dashed, assessed from the abstract only (E21). Calibration is shown separately from interval reporting, and data availability separately from code, giving twelve fields from the ten extracted columns. Glyphs are derived from audit files A05--A07 by the rule in \texttt{figures/make\_fig\_quality.py}. No aggregate score is computed, because the weaknesses are of different kinds. A Brier score or an interval is not counted as a calibration assessment, and a standard deviation not as an interval. No study implements and evaluates a privacy protection. The field is unreported for twenty-one, and the remaining record states its method has none.}
+\label{fig:quality}
+\end{figure}
+
+\subsection{Validation Levels and Leakage}
+\label{sec:quality}
+We distinguish five levels of validation, and Fig.~\ref{fig:quality} shows each study's whole quality profile beside it. Eleven studies with assessable protocols reserve entire participants for testing within a cohort. We consider the study by Nitski et al. separately because only its abstract was available. One study holds out a later period of a population series~\cite{3}, and two hold out a later period of the same subjects for personalized glucose models~\cite{Li2020GluNet,Lim2025VirtualCGM}. Two split at the level of a record, a sensor sample~\cite{liu2025sleepposture} or a movement repetition~\cite{lin2024smapen}, so the same person can appear on both sides. Four do not state the unit of their split clearly enough for both readers to agree on it~\cite{zhu2024ippg,2,5,hussein2022seizure}, and one estimates on the full sample without reserving data for predictive evaluation~\cite{XiaoLi2016DiabetesSpatiotemporal}. Of the seven evaluations involving additional cohorts that we could assess in detail, six involve retraining, refitting, fine-tuning, pooling, or separate site-specific fitting~\cite{2,4,Li2020GluNet,lin2022deep,liu2024cignn,hussein2022seizure}, and adaptation is unclear in the population-transfer example~\cite{3}. The Nitski abstract reports its second registry only after fine-tuning, which is also adaptation; its full protocol is not established. The available evidence does not establish external testing on an independent dataset without model adaptation. Specifically for personalized glucose prediction, the authors report an additional experiment that evaluates the model on participants excluded from training in which a generalized glucose model loses accuracy against personalized ones (root mean squared error 24.9 against 20.6\,mg/dL)~\cite{Li2020GluNet}. Two further leakage risks are specific to the pipeline: resampling or normalizing before the split, and building a graph from all participants before cross-validation. One blood-pressure study does not rule out the graph risk~\cite{liu2024cignn}.
+
+\subsection{Comparing Models Within Each Clinical Task}
+\label{sec:withinstudy}
+\emph{Glycemic forecasting.} Glucose monitoring illustrates the importance of input availability. Forecasting future glucose from previous measurements and inferring glucose without a monitor are related but different clinical tasks. GluNet~\cite{Li2020GluNet} forecasts glucose 30 and 60 minutes ahead with a dilated CNN and a separate model for each participant. It outperforms the best of four published predictors on every dataset (lower RMSE on OhioT1DM at 30 minutes) and reports 6\,ms per prediction on an Android phone. Lim et al.~\cite{Lim2025VirtualCGM} infer glucose from app-entered diet, exercise and weight in 171 healthy adults with a bidirectional LSTM and dual attention. They split each subject's days in time, with a gap of one day to reduce information leakage. They compare only variants of their own model, one of which outperforms the full model at 15--45 minutes, and note that models given previous glucose are clearly superior at short horizons. Patient-specific management of this kind is increasingly framed as a predictive digital twin~\cite{Faruqui2024}.
+
+\emph{Wearable, ambient and camera sensing.} Wearables and cameras bring measurement into daily life. Their value is not simply that they collect more observations, but that they can characterize movement, behavior and physiology in settings where conventional instruments are impractical. The central question is whether models extract useful information that generalizes beyond the people and conditions in which they were trained. Studies that evaluate models on separate groups of participants report small performance differences. A pretrained spatiotemporal graph encoder for Parkinson's disease exceeds the best of six classical baselines by 0.020 in balanced accuracy, although the difference is not statistically significant. It performs 0.056 below random forest in area under the receiver operating characteristic curve (AUC)~\cite{herath2026parkinson}. Smartphone sit-to-stand dynamics detect symptomatic knee osteoarthritis 0.0528 AUC above FCN (0.7759 versus 0.7231) but 0.0096 below marker-based motion capture~\cite{chan2026sitstand}. An attention-enhanced CNN-LSTM improves oxygen-uptake $R^2$ by 0.0035 over its nearest attention variant (0.9621 versus 0.9586)~\cite{wang2025vo2}. A causality-informed STGNN lowers cuffless blood-pressure error by 0.77\,mmHg systolic against a GRU~\cite{liu2024cignn}. Dietary data appear as wearable inertial series or image sequences of eating, modeled by CNN-LSTM, 3D-CNN or ConvLSTM networks~\cite{Rouast2020IntakeGesture}. The dietary study here detects in-meal intake cycles from a smartwatch 0.035 F1 above the authors' earlier method, leave-one-subject-out over twelve subjects and twenty-one staged meals~\cite{Kyritsis2019EatingBehavior}. Its endpoint is intake-cycle behavior rather than food composition, so it does not establish which nutrients were consumed or whether an intervention changes health. The int8 stride-length network reports agreement with an optical reference but no comparator on the same data~\cite{verbiest2023gaitstride}. 
+
+The largest performance improvements occur when records, rather than individual participants, are separated between training and evaluation. A smart-bed accelerometer array classifies sleep posture 6.26 percentage points above the best published network when individual samples are used as the unit of the split~\cite{liu2025sleepposture}. An electromyography encoder raises $R^2$ by 0.1887 over its best comparator while testing on repetitions of the same participants' movements withheld from training~\cite{lin2024smapen}. The model estimating oxygen saturation from facial video performs better than its best comparator on root mean squared error but worse on mean absolute error, on a split whose unit is not stated~\cite{zhu2024ippg}.
+
+\emph{Clinical instruments.} Clinical instruments can resolve anatomical and physiological relationships that wearables cannot. In depression studies, brain maps and connectivity graphs represent different hypotheses about neural organization. The relevant question is whether those representations add value beyond simpler temporal or imaging features, and whether that value transfers across acquisition protocols. The EEG model for depression classification improves performance by 2.76 points over a temporal convolutional network, on a split whose unit the two readers could not agree on~\cite{2}. An fMRI aggregation network improves performance by 2.9 points over its best ablation when evaluation separates participants~\cite{9}. A spatiotemporal GCN that also predicts two-week treatment response reports its comparators only in a figure, run separately within each of two sites~\cite{4}. A multi-channel vision Transformer for seizure prediction matches the best published sensitivity on scalp EEG but trails it by 3.9 points on an intracranial benchmark; it compares against literature values rather than baselines evaluated again on the same data~\cite{hussein2022seizure}. 
+
+For cardiac monitoring, computational speed is also important. Magnetocardiography ischemia screening gains 0.008 AUC over a one-dimensional CNN whose confidence interval overlaps and which runs 2.6 times faster~\cite{li2026edgeischemia}. The reported 4.7\,ms latency was measured on a desktop central processing unit (CPU), rather than the intended edge device. A pruned ConvLSTM U-Net segments the aortic lumen 0.009 Dice above its unpruned form and reports energy and carbon-equivalent cost, on a split whose unit is not clearly stated~\cite{5}. Variation in protocols across centers and real-time demands remain obstacles identified in the cardiac literature~\cite{6}.
+
+\emph{Population and longitudinal prediction.} At longer time scales, models can describe disease patterns across regions or estimate individual progression from successive visits. These tasks should be distinguished: a regional model captures differences in populations and their environments, whereas an individual model must learn how a particular patient changes over time. A multivariate CNN forecasts national monthly depression counts with mean absolute error 68.7 below a seasonal autoregressive model, using seventy monthly observations~\cite{3}. A Bayesian spatiotemporal model maps county diabetes prevalence with posterior intervals but without evaluation on withheld data~\cite{XiaoLi2016DiabetesSpatiotemporal}. 
+
+For individual progression, the findings are mixed. TransformerJM trails the MATCH-net comparator on integrated AUC in both cohorts while having the lowest integrated Brier score~\cite{lin2022deep}. Sequence models over serial dual-energy X-ray absorptiometry (DXA) gain 0.03 AUC over a metadata sequence model~\cite{glaser2022deep}. According to the abstract, a Transformer outperforms three other deep models and logistic regression for liver-transplant mortality (AUROC 0.804 at one year, 99\% CI 0.795--0.854)~\cite{nitski2021long}. The abstract reports the second registry only after fine-tuning, and the full protocol is not verified here.
+
+\subsubsection{Environmental context in respiratory health}
+Asthma illustrates why a patient's surroundings may matter even when clinical history is available. Hwang et al. compared recurrent architectures for predicting aggregate asthma outpatient and emergency visits from weather, pollutants, pollen and influenza data, finding that LSTM performed best among the models they examined~\cite{hwang2023asthma}. Aggregate forecasting, however, cannot establish which individual is likely to experience an exacerbation. Hurst et al. linked environmental measurements to clinical records for 5,982 children and found that adding the spatial and temporal variables did not significantly improve the predictive performance of XGBoost over the readily available clinical data~\cite{hurst2022asthma}. This is important negative evidence about the incremental value of context, not evidence that environmental exposures are irrelevant to asthma. The AAMOS-00 study collected smart inhaler, peak flow and smartwatch measurements together with local environmental information, providing 2,054 patient-days from 22 participants~\cite{tsang2023aamos}. Such data may help distinguish personal exposure and physiological response, but the dataset description alone does not establish prediction accuracy or clinical benefit. Hwang et al. also compare with conventional statistical and machine-learning methods under walk-forward validation and are provisionally included in the targeted supplement. The other contextual studies do not contribute to its six-record count or the original quantitative comparisons.
+
+\subsubsection{Supplementary environmental and mobile-sensing prediction}
+The six provisionally eligible records illustrate different endpoints and information sets. In the StudentLife stress study, dynamic branching with recurrent and Transformer encoders is compared with nonpersonalized models; the reported cold-start F1 of 0.87 follows a week of target-student training data and is not an untouched external test~\cite{deznabi2024stress}. First-Gen Lens uses self-attentive bidirectional LSTM sequences and conventional machine-learning comparators for student depression assessment; the authors report an F1 increase from 0.63 to 0.70 when incorporating auxiliary tasks~\cite{wang2022firstgen}. This is a within-model contrast, not a comparison against the strongest independent baseline. For major depressive disorder, a GRU-D model uses incomplete passive-sensing histories to predict treatment response; its authors report approximately 10\% relative gains in recall, F1 and AUROC against their best baselines~\cite{zou2023mdd}. In schizophrenia, RelapsePredNet achieves F2 of 0.21 on the full test set and 0.52 on the subset with relapse, compared with a deep anomaly-detection approach~\cite{lamichhane2023relapse}. The subset result cannot be generalized to all patients.
+
+For multiple sclerosis, a patient-separated evaluation of the next-visit severity class reports mean AUC 0.814 for GRU with four prior visits and residential exposures~\cite{vazifehdan2026ms}. The paper includes random forest, XGBoost and LASSO comparisons at different observation definitions, so we do not subtract their scores from the GRU value as a matched gain. This complements the population-level asthma example above. As contextual evidence, the Hong Kong stress model reports AUC 0.8277 in ten-fold cross-validation using a 30-minute exposure history with coordinate and image encoders~\cite{wang2026urbanstress}. Its MobileNet-MLP alternative reaches AUC 0.8249, a small within-study difference of 0.0028. The split unit and independence of the comparator require further verification; the model estimates momentary stress rather than incident chronic disease. These results support feasibility of environmental and behavioral modeling but do not establish causal effects, external validation or clinical service readiness.
+
+\subsection{Uncertainty, Calibration and Subgroups}
+Discrimination, calibration, uncertainty and subgroup performance are separate properties, and the set reports them unevenly. No study in the original illustrative set shows a calibration curve or slope for its reported risk estimates. One reports an integrated Brier score~\cite{lin2022deep}, a measure of prediction error that mixes discrimination and calibration and does not itself establish calibration. The assessable records include posterior intervals~\cite{XiaoLi2016DiabetesSpatiotemporal}, confidence or bootstrap intervals on performance~\cite{lin2022deep,glaser2022deep}, and predictive 95\% bounds with coverage not established~\cite{Li2020GluNet}. The study available only as an abstract reports 99\% intervals on AUROC~\cite{nitski2021long}. None of these intervals is evidence of calibration. Four studies assessed from their full texts describe subgroup analyses~\cite{glaser2022deep,liu2024cignn,herath2026parkinson,chan2026sitstand}. We could not assess detailed subgroup coverage in the study by Nitski et al. because only the abstract was available. Code availability is recorded in audit file A06 but does not itself establish a reproducible pipeline.
+
+\subsection{Cross-Domain Patterns}
+\label{sec:patterns}
+\paragraph{Small samples, high dimensions} Imaging studies often combine high dimensional data with small samples~\cite{4,5,6}, and many wearable cohorts enroll fifteen to thirty participants~\cite{verbiest2023gaitstride,liu2025sleepposture,wang2025vo2}. Both risk overfitting and poor transfer. Physical priors, self-supervised pretraining~\cite{herath2026parkinson} and federated training are proposed remedies, but none is evaluated for transfer here.
+
+\paragraph{Multimodal fusion} Fusing environmental, behavioral and clinical data with the primary signal yields richer assessments, such as socioeconomic covariates for prevalence maps~\cite{XiaoLi2016DiabetesSpatiotemporal} and ECG with photoplethysmography for blood pressure~\cite{liu2024cignn}. Statistical models also encode physical transport through Bayesian hierarchies~\cite{liu2022convectionDiffusion}. Section~\ref{sec:DT} states when fusion fails.
+
+\paragraph{Deployment and efficiency} Pruning~\cite{5} and int8 quantization~\cite{verbiest2023gaitstride} are compression techniques examined in the illustrative set. The latter reports estimated resource costs for the intended microcontroller rather than measured hardware costs. One study shows that a simpler model reaches a similar AUC at about 38\% of the latency~\cite{li2026edgeischemia}, illustrating the importance of reporting the tradeoff between accuracy and latency for edge deployment.
+
+\paragraph{Explainability} These studies mostly supply attention maps~\cite{2,4}, but attention weights alone do not establish why the model made a prediction. Jain and Wallace~\cite{jain2019attention} showed that attention distributions can often be replaced without changing the prediction. Serrano and Smith~\cite{serrano2019attention} showed that the highest-weighted components are often not those whose removal changes the output. Wiegreffe and Pinter~\cite{wiegreffe2019attention} defend a weaker reading but agree that attention alone does not establish faithfulness. Clinicians ask for actionable justification rather than saliency~\cite{tonekaboni2019clinicians}, and high-stakes decisions may favor inherently interpretable models~\cite{rudin2019stopexplaining}.
+
+\subsection{Longitudinal Evidence within the Taxonomy}
+\label{sec:longitudinal}
+Three studies in Table~\ref{tab:evidence} (E20--E22) use longitudinal clinical records or serial imaging. We include them because the discussion of digital twins in Sections~\ref{sec:DT} and~\ref{sec:world_model_dt} rests on synchronization. They are the clearest evidence in the set that updating predictions as patient histories accumulate is feasible, although one trails its strongest comparator~\cite{lin2022deep}. All three collect patient histories a few times a year during clinical encounters. A Transformer that represents clinical visits as tokens could accept weekly summaries of wearable measurements beside laboratory panels, so a connected deployment changes the sampling regime rather than the model class. Serial DXA scans taken years apart do not constitute an IoT sensing stream. None of the three addresses whether between-visit wearable summaries add information over the clinical trajectory. The targeted multiple sclerosis study adds a separate example of next-visit prediction using clinical and residential exposure histories~\cite{vazifehdan2026ms}. The mobile depression and relapse studies extend the acquisition setting toward daily behavior~\cite{zou2023mdd,lamichhane2023relapse}, but do not by themselves establish synchronized care.
+
+\subsection{Sensitivity to Study Eligibility}
+The thirteen studies that satisfy all eligibility criteria on both readings include five with evaluation separating participants within a cohort, two with splits by records, one population forecast evaluated on a later period, four with an unclear split unit and one assessed from its abstract. The two evaluations that split records (sleep posture and hand kinematics) remain in the core set. Among the five evaluations that separate participants, the Parkinson's and knee osteoarthritis studies retain the mixed comparisons described above, and the blood pressure and fMRI studies report improvements under their stated comparisons. The remaining brain connectivity study reports comparator results only in a figure. These findings support a cautious interpretation of the observed predictive gains without treating performance differences across tasks as comparable. None of the assessable core studies establishes independent external testing without adaptation or reports a calibration curve. Only one reports measured computational cost on the intended device class (the hand kinematics encoder on a Raspberry Pi); the phone measurement and the microcontroller estimate in the full set come from contextual studies. Restricting eligibility therefore does not remove the main gaps in spatial representation, validation or device evaluation. It does change the amount of evidence available, particularly for individualized glucose forecasting and longitudinal updating. This is a descriptive sensitivity analysis of the existing selections, not an unbiased estimate of the literature or an independent replication of the primary studies.
+
+\subsection{Matching Validation to the Deployment Claim}
+\label{sec:validationclaim}
+\label{sec:effectinterpretation}
+The data split determines the kind of generalization a study can evaluate. Testing on later observations of the same person assesses forecasting for that individual under the observed conditions. Testing on separate participants assesses generalization to new individuals within the sampled cohort. Neither establishes generalization to a new device, hospital, region or home. For population forecasts, time or regional holdouts can be the right unit. For an independent external test, preprocessing, graph construction, model weights, thresholds and calibration should be fixed before examining data from the new institution. Fine-tuning, pooling, per-site fitting or threshold selection on that institution's labels makes an adaptation experiment, which answers a different question. Personalized models must account for which measurements and labels were available at enrollment and at each subsequent update. Retrospective cleaning must not supply information unavailable at the historical decision time.
+
+A numerical gain is interpretable only relative to its outcome, comparator, information set and protocol. A gain over a weaker ablation does not establish superiority over every named model. Mapping county prevalence provides statistical context, while agreement with a reference instrument assesses stride measurement. Neither establishes that a particular model architecture improves prediction. Difference calculations must respect reporting precision. Table~\ref{tab:evidence} therefore prints each pair at the stated display precision and computes the difference from it. GluNet's 19.28 against 21.54\,mg/dL gives $-2.26$, and the smart-bed accuracy of 98.42\% against 92.16\% gives $+6.26$ points; rounding both values first would give $-2.2$ and $+6.2$. Absolute percentage-point changes differ from relative percentages, and small differences need uncertainty at the correct sampling unit. Repeated windows from one person are not independent patients, and overlap between confidence intervals does not establish the result of a paired statistical comparison. The synthesis therefore offers task-specific comparisons rather than a pooled ranking or a universal benefit from adding spatial structure.
+
+\section{Spatiotemporal Models in Medical Digital Twins}
+\label{sec:DT}
+A predictive model describes an individual's health at a particular time. A medical digital twin extends this idea by maintaining an evolving representation of that individual as new measurements arrive. The following discussion distinguishes implemented components from our proposed requirements for connecting them into a working system.
+
+\subsection{Digital Twins in Digital Health}
+Consider a patient with diabetes whose glucose, activity, clinical history and local living conditions can be observed at different intervals. A change in routine or access to healthy food may alter the context in which glucose measurements should be interpreted. A digital twin would combine these observations into a virtual representation of that patient, update it as new data arrive and return information through a defined feedback process. This is an illustrative scenario, not an evaluated system. General cyber-physical frameworks motivate describing the physical and computational boundaries~\cite{NIST2021}; clinical verification and validation must be established separately for the intended function~\cite{Sel2025VVUQ}. Early work formalized the healthcare twin as a virtual patient built from biological and omics data, promising precision medicine while raising ethical questions~\cite{Bruynseels2018DigitalTwins}. Faruqui \emph{et al.}\ paired a transfer-learned network with a clinician-guided controller to generate daily lifestyle recommendations for type 2 diabetes~\cite{Faruqui2024}. 
+
+Among the twin studies cited here, an example with independent predictive validation is mechanistic rather than learned: Silfvergren \emph{et al.}\ fit organ crosstalk and hepatic fluxes to several clinical studies, predicted an independent study correctly and personalized the response to an individual~\cite{Silfvergren2022}. It is an explicitly offline twin with no return path from a sensed patient. 
+
+A 2026 physics-informed twin of cerebral hemodynamics goes further toward patient specificity: it assimilates physiological knowledge and patient data, was tested on in vivo experiments and simulated data, and, personalized to six neurocritical-care patients, forecast cerebral blood flow more accurately than machine-learning models~\cite{briggs2026cerebral}. It is a hybrid mechanistic and data-assimilation example with retrospective personalization in a very small cohort, not evidence of prospective clinical benefit or of a synchronized feedback service. Closed-loop wearable bioelectronics, reviewed the same year, couple sensing, AI-based control and therapy on the body~\cite{gao2026closedloop}; such a loop acts on a patient, but closing a control loop neither requires nor establishes a patient-specific twin or an action-conditioned world model, and that review itself makes clinical value conditional on stable interfaces, transparent safety mechanisms and evidence of patient benefit.
+
+\subsection{Operational Requirements}
+\label{sec:twinreq}
+The example illustrates why a medical twin needs more than a personalized model. We propose six requirements and ways to evaluate them. \emph{Patient specificity.} The twin represents one identified individual, whose identity must be consistent across devices and records. When repeated observations are available, evaluation should consider prediction error for individual patients as well as calibration across the population and relevant subgroups. 
+
+\emph{Synchronization.} New observations update the patient state at a specified frequency and with a known delay. Each state version should be recorded, and outputs should indicate how recent the underlying measurements are. Evaluation should measure error as a function of time since the last update. \emph{Fusion.} Measurements collected at different rates should be aligned on a common time axis while preserving their provenance. Evaluation should test performance when each source is withheld at rates that reflect its actual availability. 
+
+\emph{Updating.} The system should specify whether synchronization changes the patient state, model parameters or both, and how changes in the data distribution are detected. Evaluation should examine performance as devices and patient populations change. \emph{Feedback.} Information must reach the patient or clinician, with clear responsibility for any resulting action. Evaluation should examine whether the feedback changes decisions. \emph{Validation.} The evidence should match the intended use, from external validation of a displayed risk estimate to prospective evaluation of a recommended action, as illustrated in Fig.~\ref{fig:maturity}. 
+
+The longitudinal studies of Section~\ref{sec:longitudinal} provide evidence of predictions for individual patients and partial updating at clinical visits. However, the selected studies do not establish synchronization with sensor measurements within a specified time limit, a fully evaluated feedback pathway or external testing without adaptation.
+
+\subsection{Data Collection, Fusion and Its Limits}
+A twin must combine observations collected at different frequencies and with varying completeness. Environmental observations can enrich the patient history when they are aligned with the places and times at which exposure actually occurs. Electronic health records (EHRs) may contain only occasional entries, whereas intensive care monitors can record measurements every second. Medical images are typically acquired at separate intervals. These sources must be aligned in time before they can be combined. Multimodal fusion can help compensate for the limitations of any single source~\cite{baltrusaitis2019multimodal}.  The supplementary examples demonstrate that visit-indexed residential exposures and minute-indexed GPS-linked observations can be fused with health predictors~\cite{vazifehdan2026ms,wang2026urbanstress}. These are prediction components; neither is evidence of an operational twin with evaluated feedback.
+
+Adding more sources does not always improve a prediction. A noisy signal can reduce accuracy, and differences in access to wearables can introduce bias across patient groups. Additional devices also increase costs for equipment, communication and data alignment. If the model requires every source, a failure in one source can prevent a prediction unless the model has been trained to handle missing modalities. Patient heterogeneity introduces another challenge: identical indicators can imply different risks across populations~\cite{obermeyer2016predicting}. 
+
+Attribution methods applied after prediction can indicate which inputs influenced the result, but they do not determine whether clinical action is appropriate. A responsible reviewer should verify patient identity, data provenance and implausible measurements, review synchronization changes that alter risk categories, and assess outputs that could change treatment. Subgroup calibration also requires oversight. The system should refer cases for human review when uncertainty is high, the input conditions have changed or the patient differs from the training population.
+
+\subsection{Communication Options and Interoperability}
+\label{sec:protocols}
+Communication technologies should be compared at the appropriate network layer. Radio data rates, latency targets and application delivery guarantees describe different properties. None by itself establishes the measured delay or performance of a complete health service. FHIR and IEEE 11073 support exchange and device profiles, but calibration, identity, unit equivalence, provenance and event-time alignment still need application checks.
+
+\paragraph{Communication technologies} Bluetooth Low Energy (BLE) reached about 0.24\,Mb/s of application throughput in the Bluetooth~4.0 configuration measured in 2012 by Gomez \emph{et al.}~\cite{gomez2012ble}. That figure characterizes the device generation and configuration used in that experiment, rather than the maximum throughput of current Bluetooth technology. Delay depends on the connection interval. BLE operates over short distances, and a low duty cycle can extend battery life. The sampling rate of a wearable and the available data throughput must therefore be considered separately. Wi-Fi (IEEE 802.11) offers nominal tens to hundreds of Mb/s shared within a cell, with millisecond delays plus contention over tens of meters, and can carry images or model updates at a higher energy cost; coverage gaps and gateway availability must be measured, not assumed. Cellular 4G and 5G provide megabits to gigabits per second over a wide area~\cite{li20185giot}; the 1\,ms 5G figure is a radio target, not an end-to-end delay, and energy use and subscription cost constrain placement and update cadence even when a device can avoid a nearby gateway. LoRaWAN sits at the other extreme, with about 0.3 to 50\,kb/s, delays of seconds set by the duty cycle, kilometer range and years on a primary cell~\cite{raza2017lpwan}: it suits small, infrequent payloads, while a large model update may take too long for the intended cadence.
+
+\paragraph{Application protocols} Message Queuing Telemetry Transport (MQTT) runs over the transmission control protocol (TCP) with a few bytes of overhead per message~\cite{mqtt5standard}. Delay depends on both the network link and queueing at the broker. Maintaining a persistent session consumes energy on a device that otherwise sleeps. MQTT quality of service levels govern message delivery, but do not guarantee complete physiological observations or compliance with a clinical deadline. Recovery after a connection failure requires appropriate session handling, queueing or buffering. The Constrained Application Protocol (CoAP) runs over the user datagram protocol (UDP) with a compact header for constrained nodes~\cite{rfc7252}; confirmable messages add retransmission, and observation needs a separate extension. Neither protocol has a universal energy advantage, and interoperability standards sit above these choices without substituting for them.
+
+\paragraph{Payload and update budgets} Before choosing placement, estimate the raw bit rate using~\eqref{eq:rawrate}.
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{equation}
+R_{\mathrm{raw}}=C f_s b.
+\label{eq:rawrate}
+\end{equation}
+\par\smallskip
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\noindent\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\\midrule
+$R_{\rm raw}$ & Uncompressed bit rate (bit/s).\\
+$C$ & Number of channels.\\
+$f_s$ & Sampling frequency per channel (Hz).\\
+$b$ & Bits per sample per channel.\\
+\bottomrule
+\end{tabularx}\par}
+\smallskip
+\end{minipage}\par
+
+The product counts uncompressed bits generated per second. Six channels at 100 Hz and 16 bits require 9600 bits/s, or 1200 bytes/s and about 103.7 MB/day using decimal units, before headers, encryption, retries, or storage overhead. A hypothetical one-million-parameter int8 artifact contains about 1 MB; at effective 10 kb/s throughput its transfer takes at least 800 seconds. These calculations illustrate design constraints; they are not results from a clinical trial. Summaries reduce payload but may remove information needed for future reprocessing; caching and delta updates require measurement. An edge-intelligent AIoT twin architecture makes the same trade explicit: for simulated fall and instability monitoring with a 100\,Hz inertial node per patient, it sends event-driven state updates of about a hundred bytes instead of a continuous raw stream (about 104\,MB per day), and reports orders-of-magnitude lower simulated device energy and bandwidth than continuous cloud and edge baselines~\cite{jun2026aiottwin}. The reported costs come from computer simulations. Evaluation on physical hardware, real sensor traces, detection errors and clinical deployment remain open questions. The results illustrate potential communication savings rather than establish a synchronized patient service.
+
+\paragraph{Freshness and recovery} End-to-end delay includes window acquisition, preprocessing, buffering, transmission, queueing, inference, and presentation; the duration of overlapping stages should not be counted twice. Observation age is defined in~\eqref{eq:freshness}.
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{equation}
+A(t)=t-u(t).
+\label{eq:freshness}
+\end{equation}
+\par\smallskip
+{\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\noindent\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\\midrule
+$A(t)$ & Age of the newest valid available observation.\\
+$t$ & Decision time.\\
+$u(t)$ & Acquisition time of newest valid observation available at $t$ (same time units).\\
+\bottomrule
+\end{tabularx}\par}
+\smallskip
+\end{minipage}\par
+
+If no valid observation is available, the age is undefined and the service must follow its fallback rule. Fast inference on a delayed batch can have low processor latency and high $A(t)$. Both quantities should be reported, along with missed deadlines and the proportion of decision opportunities that produce a valid output. During outages, explicitly choose local inference, buffering, or a fallback procedure for outdated patient information. Sequence IDs, timestamps, and deduplication are needed on reconnection; reconciliation must not overwrite the information available at the time of the original decision. The reviewed studies do not establish that these communication requirements have been evaluated together in a working service.
+
+\subsection{Privacy and Federated Learning}
+\label{sec:fl}
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >=Latex,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt},
+  stp/.style={circle, draw, inner sep=0.6pt, font=\footnotesize, fill=white}]
+\node[box, text width=44mm] (srv) at (0,0) {Server / aggregator\\global model $w^{(r)}$, aggregation};
+\node[box, text width=19mm] (s1) at (-2.6,-2.1) {Site 1\\local records\\local training};
+\node[box, text width=19mm] (s2) at (0,-2.1) {Site 2\\local records\\local training};
+\node[box, text width=19mm] (sn) at (2.6,-2.1) {Site $N$\\local records\\local training};
+\node at (1.3,-2.1) {$\cdots$};
+\foreach \s/\dx in {s1/-0.9, s2/-0.25, sn/0.4} {
+  \draw[->, thick] ([xshift=\dx cm]srv.south) -- ([xshift=-2mm]\s.north);
+  \draw[->, thick, dashed] ([xshift=2mm]\s.north) -- ([xshift=\dx cm + 3mm]srv.south);}
+\node[stp] at (-1.95,-1.05) {1};
+\node[stp] at (-2.6,-2.1) [yshift=-8.5mm] {2};
+\node[stp] at (2.25,-1.05) {3};
+\node[stp] at (0,0) [yshift=6.5mm] {4};
+\node[align=left, anchor=north, text width=82mm] at (0,-3.15) {\textcircled{\footnotesize 1} send the global model \quad \textcircled{\footnotesize 2} train on local records\\ \textcircled{\footnotesize 3} return model updates \quad \textcircled{\footnotesize 4} aggregate and repeat};
+\end{tikzpicture}
+\caption{The federated learning cycle. Solid arrows: the global model sent to each site; dashed arrows: model updates returned for aggregation. Here $w^{(r)}$ denotes global parameters at round $r$, and $N$ is the number of sites. Raw records stay at the site. Transport encryption, secure aggregation, and differential privacy address different threats and require separate implementation.}
+\label{fig:flcycle}
+\end{figure}
+Healthcare data are a frequent target of fraud and ransomware~\cite{Seh2020HealthcareDataBreaches}, and centralized storage is especially exposed, motivating training without moving raw data~\cite{rieke2020digitalhealth}. Federated learning sends model updates rather than raw data; transport encryption, secure aggregation, and differential privacy must be implemented separately~\cite{aouedi2022FLmedical}. In the usual cycle (Fig.~\ref{fig:flcycle}) a global model is sent to participating sites, each trains it on its own records, and the returned updates, which are plain unless secure aggregation or encryption is added, are aggregated over many rounds. Federated learning introduces communication costs and can perform poorly when data across sites are not independent and identically distributed (non-IID). It is also vulnerable to attacks and does not itself provide encryption or a privacy guarantee. In a proposed twin system, local twins on edge devices or hospital servers could refine a shared spatiotemporal network and send updates to an aggregator~\cite{aouedi2022FLmedical,nguyen2022FLsmarthealthcare}; quantitative evidence for such designs remains preliminary. A federated spatiotemporal twin should report at minimum client availability and participation, non-IID heterogeneity including site and device shift, rounds to convergence, update size and total bandwidth, round latency, client energy, compute and memory ceilings, straggler and dropout handling, personalization back to each site, the attacks of Section~\ref{sec:attack} evaluated, the differential-privacy budget with its accuracy cost, and comparison with centralized and local-only baselines.
+
+\subsection{Synchronizing Patient State and Updating Models}
+\label{sec:synchronization}
+\label{sec:federatedstate}
+A state update incorporates new observations with a fixed model; a parameter update changes the mapping applied to future observations. For example, adding a new glucose reading updates the patient state, whereas retraining the model changes how future readings are interpreted. These operations must be logged separately: fast repeated prediction does not establish retraining, and new weights do not establish a fresh patient state. Each output should be linked to patient identity, acquisition times, preprocessing, model version, state version and unresolved quality flags, and when a delayed laboratory result or corrected packet arrives, reconciliation may improve the current estimate but must preserve the state that informed the earlier decision. 
+
+The appropriate update frequency depends on the clinical task: a risk estimate made during clinical visits need not be updated at the sensor sampling rate, while a displayed continuous estimate needs an expiry or fallback rule. Error and availability should be evaluated against time since the last valid input, because frequent dashboard updates do not establish that recent physiological measurements are available. Patient-specific history is not a patient-specific parameter or an identified treatment response, and a few observations from one person do not establish calibration for that person. 
+
+Feedback should specify who receives the information, which responses are permitted, how long the information remains valid and how decisions are recorded. Decisions reviewed by a clinician and actions performed autonomously require different safeguards.
+
+Federated training rounds and updates to local patient states occur at different frequencies. When new global model weights arrive, their effect on the existing patient state should be documented: record the global version, local adaptation, migration rule and state version so that a prediction stays reproducible after rollback. Communication should be measured separately at training and inference boundaries (update bytes alone omit rounds, participation, retries and model distribution), centralized, local-only and federated models compared on one endpoint with their accessible data stated, and per-site results reported, since a cross-site mean can hide harm at one site.
+
+\subsection{Visualization and Clinical Feedback}
+Twins enable personalized visualization: extended-reality overlays have been used for surgical guidance and planning~\cite{Auvinet2018AR}, and virtual brain models used in doctor-patient communication raised satisfaction about 25\% above the average of a standardized patient-experience survey across 257 patients~\cite{Louis2021VR}. Improved comprehension provides evidence about the interface rather than the predictive model itself. An interface bound to a continuously updated patient state should be judged on calibration of the displayed risk and on whether the clinician's decision changes and improves outcome; we are not aware of a study evaluating a synchronized health twin interface against clinical endpoints.
+
+\section{Digital Twins with World Models in Digital Health}
+\label{sec:world_model_dt}
+A digital twin that maintains an evolving patient state can support monitoring and forecasting. A further possibility is to explore how that state might change under alternative actions. For example, a model could simulate different schedules of activity or treatment before a clinician considers them. This is the motivation for incorporating world models into digital twins. The transition has been discussed for mobile edge intelligence~\cite{Zheng2026DTtoWM}; its clinical application remains an open research problem. Here we propose a framework and examine the evidence for its components. We found no health twin in the assessed material that combines a learned transition conditioned on actions, patient synchronization and evaluation against patient outcomes.
+
+\subsection{What Makes a Model a World Model and a System a Twin}
+A world model, as used in this survey, learns a transition that can simulate future states under specified actions. A digital twin addresses a different problem: it represents one identified individual, remains synchronized with that person and provides a feedback path. Combining them would allow a model to explore alternative trajectories from a current, personalized state. Neither repeated forecasting nor a simulated trajectory alone establishes such a system.
+
+\paragraph{Seven components} A useful template contains seven components: an observation encoder, a latent state, a transition model, an action or intervention model, a readout (decoder, reward or outcome head), a policy or planner, and synchronization to one physical instance. They form a working template, not a required architecture, and the categories overlap. A \emph{state-space or disease-progression model} propagates a latent state between observations through a transition and may include control inputs or planning without assuming them. A \emph{generative model} learns a data distribution and can generate observations; generation alone does not imply a model of interventions. 
+
+A \emph{mechanistic simulator} takes its transition from domain theory instead of learning it, so its parameters have physical meaning. A \emph{causal model} centers on the intervention component and answers interventional and counterfactual queries under stated identification assumptions. An \emph{action-conditioned world model} couples a learned transition with an action model, so it can be rolled forward under chosen actions without the real system. \emph{Model-based reinforcement learning} pairs a model, learned or specified, with an objective and a planner or policy. 
+
+A \emph{digital shadow} receives data automatically from the physical instance and sends nothing back. A \emph{digital twin} is bound to one instance, kept synchronized, and returns feedback to that instance.
+
+\paragraph{Evidence behind each concept} In the material considered here, state-space, generative and model-based reinforcement-learning models appear only as method context, the mechanistic simulator in one retrospective example, and the digital shadow as an operational definition. Causal models were not systematically assessed. Action-conditioned health world models have retrospective implementations (Section~\ref{sec:recentwm}), but none is validated against outcomes or synchronized with a patient. For the digital twin we can cite only partial components. None of this grades a whole model class or certifies deployment readiness.
+
+
+
+
+\begin{figure*}[!t]\centering
+\begin{tikzpicture}[>=Latex,font=\footnotesize,
+b/.style={draw=black!50,rounded corners=2pt,align=center,text width=2.75cm,minimum height=1.4cm,inner sep=4pt}]
+\node[b,fill=blue!4] (a) at (0,0) {Reported offline\\prediction\\21 records$^{*}$};
+\node[b,fill=blue!4] (b) at (3.45,0) {Individually updated\\prediction\\5 records$^{*}$};
+\node[b] (c) at (6.9,0) {Externally evaluated\\synchronized service\\Not established};
+\node[b] (d) at (10.35,0) {Intervention response\\with identification\\Not established};
+\node[b] (e) at (13.8,0) {Prospective impact\\of the decision workflow\\Not established};
+\draw[->,thick] (a)--(b);\draw[->,dashed] (b)--(c);\draw[->,dashed] (c)--(d);\draw[->,dashed] (d)--(e);
+\end{tikzpicture}
+\caption{Proposed evidence stages. Each stage supports a stronger claim about intended use than the previous one. Counts refer only to the illustrative set; $^{*}$includes one abstract-only record. Dashed arrows lead to stages that this synthesis does not establish.}
+\label{fig:maturity}\end{figure*}
+\subsection{Action-Conditioned Medical World Models Reported in 2026}
+\label{sec:recentwm}
+
+Seven sources from 2026 address medical world models directly. Four implement a model or a framework, and three are syntheses. None of the seven establishes a synchronized clinical service or prospective patient benefit.
+
+Two studies illustrate how medical world models represent actions and simulate future observations. We examined the versions posted on arXiv (arXiv:2602.03569 and arXiv:2605.21963). They were not identified through the two database searches and are not part of the set of twenty-two studies. EHRWorld fine-tunes language models on 110{,}513 MIMIC-IV hospitalization episodes. Inquiry events return observations, and intervention events update an implicit patient state. On 579 held-out episodes, the model outperforms general-purpose language models on simulated inquiry results and maintains higher accuracy over successive rounds~\cite{mu2026ehrworld}. 
+
+ChronoMedicalWorld uses a recurrent model to learn latent transitions from structured interventions and messages between patients and coaches. It was trained on data from 2{,}232 patients of a kidney-care platform. When evaluated on a separate group of patients, it reduces rollout error by about 7\% relative to a prompted language model baseline~\cite{wang2026chronomedicalworld}. 
+
+Together, these studies demonstrate ways of representing clinical actions and measuring the stability of successive predictions. These results do not establish causal treatment responses. Both learn from actions recorded under routine care, so they forecast trajectories under the historical policy. ChronoMedicalWorld also states that it does not adjust for confounding. Neither has an external or prospective evaluation, a stream of measurements from IoT sensors, or a synchronized feedback path to a patient. 
+
+The other two implementations explore complementary aspects of the problem. The cerebral hemodynamics twin~\cite{briggs2026cerebral} has retrospective or simulated evidence only, and the edge AIoT twin~\cite{jun2026aiottwin} is a framework whose estimates of resource use come from simulation alone.
+
+The three syntheses are a review of closed-loop wearables~\cite{gao2026closedloop}, a review of medical world models~\cite{chen2026medicalwm} and a verification framework for imaging world models~\cite{wimalasiri2026verifiable}. Table~\ref{tab:related-surveys} also compares them as reviews. None implements a new world model for individual patients or a connected clinical service, but two discuss the evidence needed to evaluate such systems. The verification framework assesses nine existing imaging world models. It separates simulation fidelity, rollout stability and clinical plausibility, and defines an effective planning horizon as the last step before a stated loss quantile exceeds a clinical tolerance under the observed action policy. None of the nine reports such a horizon, a counterfactual-consistency check or a clinically meaningful subgroup analysis~\cite{wimalasiri2026verifiable}. The review of world models identifies inconsistent definitions of actions, limited ability to identify causal effects, and the accumulation of prediction errors over long horizons as the main barriers~\cite{chen2026medicalwm}. Our framework complements these studies by starting with data acquisition, communication and the location of inference. These factors determine what patient information the model can observe, how recent it is and whether it can support a timely clinical response.
+
+
+
+\subsection{Simulating an Action Is Not Estimating Its Effect}
+\label{sec:causal}
+The distinction between forecasting and evaluating an intervention is particularly important in healthcare. Suppose a patient receives a treatment because their condition has deteriorated. A model trained on historical records may learn that the treatment is followed by poor outcomes, even when the treatment is beneficial. The association reflects both the patient's underlying condition and the treatment response.
+
+Four tasks should therefore be distinguished. \emph{Prediction} estimates the observations likely to follow under the care actually given. \emph{Simulation} uses a learned transition to generate future states under a specified sequence of actions. \emph{Counterfactual identification} asks whether those states represent what would have happened under the specified actions. \emph{Decision support} compares strategies for a clinician and adds safety and accountability requirements. Including an action in $P_\phi$ enables simulation, but does not establish a causal treatment effect.
+
+Identification from observational data requires assumptions such as consistency, sufficient overlap between comparable patients receiving different actions (positivity), and exchangeability given the observed history. The estimator must also be appropriate; in some settings the historical treatment policy must be known or estimated. Target trial emulation~\cite{hernan2016targettrial}, randomized or quasi-experimental data, and hybrid models with specified mechanistic pathways provide possible routes to stronger evidence, subject to their assumptions. Until these conditions are addressed, a model's simulated trajectories should not be interpreted as identified intervention effects. Any ranking intended to inform clinical care requires independent evaluation, human review and prospective safety assessment.
+
+\subsection{Defining Interventions and Evaluating Simulation Uncertainty}
+\label{sec:interventionquestion}
+\label{sec:rolloutuncertainty}
+Before a rollout, specify the eligible population, decision time, candidate strategies, follow-up horizon, outcome and comparator. Time zero must align eligibility, strategy assignment and the start of follow-up, and information recorded after assignment must not enter the baseline state. A strategy such as lifestyle advice needs enough detail on content, intensity and timing to be reproducible. Prediction under the recorded policy is not the outcome under an intervention strategy. Identifying that outcome from observational data needs consistency, exchangeability given the recorded history, positivity and an appropriate estimator. Adjusting for every observed variable in one regression does not remove treatment-dependent confounding. Target-trial emulation makes the question and its assumptions explicit~\cite{hernan2016targettrial}, but does not by itself remove unmeasured confounding or inadequate overlap. Researchers should report whether the available data support each proposed action or sequence of actions, and the model should decline requests outside that range. Even if every individual action occurs in the data, the data may provide insufficient evidence for a particular sequence of actions.
+
+Verification checks that pipelines preserve temporal order, action labels map to real interventions, constraints rule out impossible states, and rollouts are reproducible when inputs are missing, delayed or shifted. Validation cannot rest on held-out histories alone, because most interventions are counterfactual. It needs calibration across horizons, subgroup analysis, external cohorts, action coverage and prospective study~\cite{Sel2025VVUQ}. Rollout uncertainty comes from the starting state, measurement error, parameters, model structure and future actions. Sampling trajectories from one fitted model captures only the uncertainty that model represents, so intervals should be checked for coverage across horizons, groups and degraded inputs. A usable system separates aleatoric from epistemic uncertainty and abstains when it cannot make a reliable recommendation. For planning, test whether plausible changes in initialization, calibration or action coding reverse the ranking of strategies. An on-policy effective planning horizon~\cite{wimalasiri2026verifiable} summarizes stability but does not certify off-policy plans. A safety filter tested against declared constraints is shown to work only in those tests.
+
+
+
+\subsection{Attacks on a Twin That Simulates and Plans}
+\label{sec:attack}
+Simulation and planning introduce additional security risks. A compromised predictive twin may return an incorrect estimate, while a compromised world model may also produce an unsafe recommendation. A system connected to an actuator could then perform an inappropriate action. Four types of attack are particularly relevant when the system simulates interventions. \emph{Sensor spoofing} corrupts the latent state that seeds every rollout. \emph{Action-label tampering} inverts an intervention's estimated effect while predictive accuracy stays intact. \emph{State poisoning} through malicious federated updates shifts the learned dynamics. \emph{Planner manipulation} makes an unsafe trajectory look optimal. The other threats follow the layers of Fig.~\ref{fig:taxonomy} and span confidentiality, integrity, availability, privacy and safety.
+
+At the device, link and edge, an attacker can read stored samples from a lost wearable, spoof sensors, or tamper with firmware to shift calibration. An attacker can also exhaust batteries, jam links, infer behavior from encrypted traffic, and extract a cached model or buffered windows from a gateway. A microcontroller can be driven to its resource or thermal limits, and an on-device model is open to membership inference and unsafe out-of-distribution inference~\cite{saha2022mcuml}. Protections here start with per-device authentication, key storage, and signed firmware with calibration provenance and IEEE 11073 profiles~\cite{ieee11073std}. Next come mutually authenticated transport with replay protection and sequence checks, and store-and-forward with acknowledgement so that loss is visible. Secure boot, signed and reversible model updates, and refusal to infer outside the validated input range complete the set.
+
+On the platform and in federated training, record stores are frequent breach targets~\cite{Seh2020HealthcareDataBreaches}. Schema or unit drift and label corruption threaten integrity, and linkage can expose a subgroup. Gradient inversion can recover samples, update poisoning can shift dynamics, and stragglers stall rounds. Non-IID clients can yield a model that is unsafe for a minority site~\cite{nguyen2022FLsmarthealthcare,aouedi2022FLmedical}. Matching protections are access control with audit, schema validation with FHIR as the contract~\cite{ayaz2021fhir}, and provenance for every derived variable. Others are secure aggregation and transport encryption (which federation does not supply), anomaly screening of client updates, a stated differential-privacy budget with its accuracy cost, and per-site evaluation. At the twin and planner, a tampered synchronization path makes the twin track a wrong state, and lost synchronization leaves a stale twin in service. Released rollouts can leak private information, and a manipulated planner yields a wrong action rather than a wrong number~\cite{maes2026leworldmodel}. Reviewed identity resolution, versioned state with a freshness indicator and calibration monitoring address these threats. So do an audit log binding outputs to model versions~\cite{Sel2025VVUQ}, evaluated disclosure control, and accountable human review before any clinical action. Attacks should be tested on replayed data or on a testbed with actuation disabled, counting detected and missed events, decision changes, refusals and recovery. This threat analysis is a proposal; none of the reviewed studies evaluates these controls for a medical twin with a world model.
+
+\subsection{Evidence Stages from Offline Prediction to a Twin That Informs Care}
+\label{sec:maturity}
+
+Fig.~\ref{fig:maturity} orders five kinds of evidence by the claim each can support. An offline predictive result supports a claim about prediction only. Prediction updated as new observations of one person arrive supports an individual forecast. Establishing that a twin functions as a clinical service requires evaluation of the synchronized system on data independent of its development data. Ranking treatments requires evidence of intervention responses under explicit causal assumptions. Establishing patient benefit requires prospective evaluation of the decision process. In the illustrative set, twenty-one of the twenty-two records reach the first stage by reporting a predictive endpoint, one of them only in an abstract. Five reach the second: three update predictions at clinical visits~\cite{lin2022deep,nitski2021long,glaser2022deep} and two model glucose for individual participants~\cite{Li2020GluNet,Lim2025VirtualCGM}. No study reaches the third stage, and the set establishes neither identified intervention responses nor the prospective impact of a connected decision workflow. These stages describe the strength of the evidence for different claims, rather than prescribing an order in which all research must proceed. Simulation work can come before deployment validation as long as its status is stated.
+
+\section{Discussion and Conclusion}
+\label{sec:synthesis}
+The preceding sections examine connected health from the acquisition of data to the modeling of patient states and possible future trajectories. We now bring these perspectives together to consider what the current evidence supports and what remains to be established before such methods can inform care. We then discuss the limitations of this review, outline priorities for future research and summarize the main conclusions.
+
+\subsection{From Prediction to Connected Health Services}
+Spatiotemporal learning in digital health begins with a question about the patient: what can be observed, and how often? A wearable can provide continuous measurements of activity or glucose, while a clinical registry may record changes only at scheduled visits. These sources describe health at different time scales and offer different opportunities for prediction. The choice of model must therefore reflect the data that a health system can collect, transmit and use in practice.
+
+This perspective also clarifies what it means to model space. Multiple sensor channels do not necessarily convey spatial relationships to a learning algorithm. Of the original twenty-two illustrative studies, nine explicitly model spatial structure, eight use multiple channels without a spatial prior, and five model time alone. None of that set uses geographic coordinates, including the thirteen agreed eligible. The targeted supplement changes the broader picture: residential exposures have been used for disease progression prediction, and a coordinate-aware deep model estimates urban momentary stress~\cite{vazifehdan2026ms,wang2026urbanstress}. The remaining question is when explicit spatial modeling adds reliable predictive value beyond exposure features and individual histories, particularly for long-term outcomes.
+
+The original comparative results reveal a further distinction between successful prediction on a dataset and reliable prediction in practice. Improvements over competing models are generally small, and sometimes unfavorable, when training and evaluation use separate groups of patients. The largest improvements occur when records rather than patients are separated. None of the assessable protocols establishes evaluation on an independent external dataset without adaptation, and no study presents a calibration curve. Only three report computational resource figures for the intended device class, including one based on estimates; just one such measurement remains in the stricter thirteen-study set. The evidence thus supports the feasibility of retrospective prediction more clearly than it supports generalization or reliable operation in a connected health service.
+
+Digital twins build on predictive models but change the purpose of prediction. Instead of producing an isolated estimate, a twin maintains a representation of an individual as new observations arrive. Several reviewed studies update predictions as patients are observed over time, but none establishes an independently evaluated service that synchronizes with sensors and provides feedback to the patient. Maintaining a useful representation requires not only accurate models but also timely communication, reliable data integration and a way to respond when observations are missing or delayed.
+
+World models extend this idea by allowing researchers to explore alternative future trajectories under specified actions. Recent retrospective studies demonstrate that models can learn such transitions from health records, but they do not establish what would happen if a patient received a different intervention. Historical treatment decisions are influenced by the patient's condition, and the available data may not cover the alternatives of interest. A model that simulates a plausible trajectory therefore needs additional causal evidence before it can support treatment comparisons. No assessed system combines these capabilities with patient synchronization and evaluation against patient outcomes. The opportunity is to bring prediction, continuous observation and simulation together; the challenge is to establish when this combination can reliably inform care.
+
+\subsection{Limitations of This Review}
+\label{sec:limitations}
+This is a focused critical survey rather than a systematic review. Twelve of the twenty-two studies were selected during drafting and ten from the PubMed screening pool. The search was not preregistered, and initial screening and extraction were conducted by one author, with assistance from AI tools. Independent verification found that nine of the twenty-two studies did not satisfy all three eligibility criteria; they are treated as contextual evidence, with a separate analysis of the thirteen agreed eligible. The selected studies cannot establish the prevalence of methods or capabilities across the field.
+
+Our search may underrepresent engineering studies that report device performance only in their full text, despite additional screening for IoT research. PubMed and IEEE Xplore were searched through 22 October 2026; non-English work, unpublished industrial deployments, registries, regulatory submissions and statistical spatiotemporal research before 2015 were excluded. The targeted fourteen-record pilot adds six provisional studies but lacks independent full-text verification. The database searches excluded arXiv; twin and world-model examples were considered separately. One of the twenty-two could only be assessed from its abstract. Differences in populations, outcomes and evaluation protocols prevent meaningful pooling or ranking across studies. Publication bias may favor positive results, and our assessment relies on reported measurements rather than independent model implementation or hardware testing.
+
+\subsection{Future Research Directions}
+\label{sec:future}
+The findings suggest four connected directions for future research. Together they address the transition from collecting health data to building models that can support clinical decisions.
+
+\emph{Data acquisition and spatial information.} Future studies should establish when spatial relationships and environmental information improve predictions. Linking changes in residential and daily activity environments to clinical trajectories may reveal information that cannot be recovered from visit histories alone. For example, activity measurements from a wearable may complement a patient's clinical history, but their value depends on how consistently the device is used. Studies could compare a model using clinical records alone with one that also uses wearable measurements, then examine whether the improvement in discrimination and calibration persists across patterns of device access and use. Removing one modality at a time and simulating outages at observed failure rates would reveal which sources remain useful when measurements are unavailable. Similar comparisons should distinguish the value of explicit spatial relationships from that of simply adding more features. For geographic exposures, compare clinical history alone with residential estimates and with mobility-based exposure histories on the same patients and evaluation periods, taking account of location privacy and missing observations.
+
+\emph{Model selection and clinical validation.} A central question is whether reported improvements persist when models are tested on new patients, at different sites or during later periods. Researchers could reproduce the original evaluation before varying the data split or preprocessing choices individually. Independent external evaluation without adaptation, together with confidence intervals and calibration, would help establish how much of the reported improvement survives these changes. A related question is whether a model can retain its predictive performance within the resources available to a connected device. Comparing a classical predictor, a compact device model and a server model on the same task and physical hardware at their respective deployment tiers would clarify this tradeoff. Measurements should include peak memory, energy per prediction, latency (including its 95th percentile) and daily data transmission per patient. Where attention is used to explain predictions, removing or retaining highly attended regions and comparing the resulting predictions with those obtained from matched random regions or an interpretable model can test whether the explanation reflects the model's behavior.
+
+\emph{Connected systems and digital twins.} The next question is how to keep patient representations accurate and current when devices, communication links and healthcare institutions operate under different conditions. Shared physical testbeds could combine wearable sensors, gateways and clinical data services with controllable bandwidth, delays and packet loss. Comparing local training, centralized training and federated averaging across sites with different patient populations and devices would clarify whether collaboration improves predictions enough to justify its costs. Useful measurements include communication rounds to reach a stated performance target, bytes per round, client energy and the predictive cost of privacy protections. Strategies that update twins only when relevant events occur have demonstrated potential savings in simulation~\cite{jun2026aiottwin}; their benefits should be tested on physical devices. Ultimately, a synchronized service should be evaluated as a complete workflow, including whether its predictions remain current and useful to patients and clinicians as observations arrive irregularly.
+
+\emph{World models and clinical decision support.} A more ambitious direction is to determine whether simulated responses to interventions can support reliable clinical decisions. Research should specify the intervention, outcome, patient population and follow-up period, account for confounding, and establish whether the available data support the proposed actions. Target trial emulation and comparisons with trial evidence, mechanistic simulators and models without action inputs could help establish what is gained by learning patient dynamics. Models should also be evaluated for calibration and uncertainty coverage over successive predictions. Safety studies could compare protected and unprotected systems under defined sensor and intervention data corruption, measuring changes in recommendations, detected and missed violations, abstention and recovery time. An absence of observed failures would not establish zero risk. Prospective studies in which recommendations are recorded without influencing care could provide an intermediate step before evaluating the effect of the decision workflow against standard care.
+
+These directions are related rather than independent. Reliable data and model evaluation provide the foundation for continuous patient monitoring, while trustworthy simulation and intervention comparisons require additional evidence. Researchers can investigate these problems in parallel, but stronger clinical claims require stronger validation. Sharing data descriptions, evaluation splits, preprocessing, model versions and resource measurements would make results more comparable and help subsequent studies build on them.
+
+\subsection{Conclusion}
+\label{sec:conclusion}
+Human health develops over time in the context of the environments people inhabit. Spatiotemporal deep learning offers tools for studying these changes together, when the observations and spatial representation support them. The studies reviewed here suggest that model selection should begin with the data available to the system. The spatial relationships, sampling frequency, missing observations and computing resources determine which architectures are suitable for a clinical task.
+
+The reviewed studies demonstrate the feasibility of predicting clinical outcomes from a range of health data. Targeted supplementary evidence shows that environmental exposure histories and geographic coordinates can be integrated into deep predictors, but the incremental benefit of explicit spatial modeling remains uncertain. In the original evidence set, improvements over comparison models are generally modest when evaluation separates patients. Evidence that these improvements persist on independent data or on the intended devices remains limited.
+
+Digital twins extend prediction by maintaining a representation of an individual as new observations arrive. Several studies demonstrate updated predictions for individual patients, but the reviewed evidence does not establish a fully evaluated service that integrates sensor measurements, synchronizes patient states and provides clinical feedback.
+
+World models extend this idea by simulating how patient states may evolve under different actions. Recent retrospective studies show that such transitions can be learned from health data. Yet simulations do not by themselves establish the effects of interventions. Reliable clinical decisions require additional evidence about causality, uncertainty and safety.
+
+Taken together, these findings suggest that advances in model architecture must be accompanied by progress in sensing, communication, personalization and clinical evaluation. The broader goal is to connect the evolving health of individuals with the conditions of their everyday lives, and determine when this knowledge can improve the reliability of health services and ultimately benefit patients.
+
+\section*{Acknowledgment}
+This work was supported in part by the National Institutes of Health under Grants R56DK114514-01 and R01DK129432 (PI: Fang), and by the National Science Foundation under Award 2428595 (PI: Wang). The content is solely the responsibility of the authors and does not necessarily represent the official views of the National Institutes of Health or the National Science Foundation.
+
+The authors disclose the use of AI assistants in four roles: assisted screening of search records against the stated textual rules; assisted extraction of comparator values and descriptors from the sources; generation of Figs.~\ref{fig:taxonomy}, \ref{fig:foundation_arch}, \ref{fig:heatmap}, \ref{fig:fivecat}, \ref{fig:quality} and~\ref{fig:maturity} from the deposited data files; and language editing. Except where stated otherwise, every screening and extraction decision was verified by an author against the source. The authors retain responsibility for selection, verification, interpretation and the final manuscript; the scripts are in audit file A14.
+
+% Preserve standard line breaking for cited titles and bibliographic metadata.
+\hyphenpenalty=50
+\exhyphenpenalty=50
+\bibliographystyle{IEEEtran}
+{\sloppy\bibliography{newST}}
+
+\end{document}

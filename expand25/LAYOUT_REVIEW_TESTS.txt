@@ -1,0 +1,24 @@
+PASS | 29 unique studies and same spatial distribution
+PASS | All 30 dataset rows present
+PASS | Dataset population, signals, sampling, spatial class, access and reference unchanged
+PASS | All 29 illustrative and seven engineering evidence rows retained
+PASS | Evidence outcome and comparator numeric tokens unchanged in every study
+PASS | Evidence IoT/spatial classes unchanged
+PASS | All references in study evidence rows retained
+PASS | No lost citation keys
+PASS | Exactly three numbered main tables; no continued panels
+PASS | Table II and III each occupy one PDF page with all rows
+PASS | Seven figures retained; Figure 4 uniform-negative columns removed
+PASS | All six equation expressions identical
+PASS | Three combined notation tables; each equation on same or next page
+PASS | Data section not forcibly split; start page includes first subsection
+PASS | Private GitHub address absent from current manuscript and PDF
+PASS | iPAT grant reference retained and role qualified
+PASS | No supplementary materials or restored screening figure
+PASS | Original audit files unchanged
+PASS | Abstract 150–250 words; IEEEtran journal class retained
+PASS | 26 pages and no undefined references, oversize floats, or vertical overflow
+PASS | Horizontal warnings at most 1.1 pt
+PASS | Final figure precedes discussion and conclusion
+
+22/22 passed. Layout and internal consistency checks only; not independent source validation.

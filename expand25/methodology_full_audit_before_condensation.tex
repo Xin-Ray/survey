@@ -1,0 +1,158 @@
+\section{Survey Methodology}
+\label{sec:method}
+We use a focused critical review rather than a systematic review. The database searches characterize the scope of the literature, while a separately selected set of studies illustrates the taxonomy and supports detailed comparisons. Fig.~\ref{fig:prisma} shows the relationship between these two activities.
+
+\subsection{Search Strategy}
+\label{sec:strings}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}{\textwidth}
+\footnotesize
+\textbf{PubMed, spatiotemporal}
+\begin{lstlisting}
+(spatiotemporal[tiab] OR "spatio-temporal"[tiab] OR "space-time"[tiab] OR "space time"[tiab]) AND ("deep learning"[tiab] OR "neural network"[tiab] OR "neural networks"[tiab] OR transformer[tiab] OR transformers[tiab] OR "graph network"[tiab] OR "graph neural"[tiab]) AND (health[tiab] OR clinical[tiab] OR patient[tiab] OR patients[tiab] OR wearable[tiab] OR wearables[tiab]) AND 2015:2026[dp]
+\end{lstlisting}
+\textbf{PubMed, twin}
+\begin{lstlisting}
+("digital twin"[tiab] OR "digital twins"[tiab] OR "world model"[tiab] OR "world models"[tiab]) AND ("deep learning"[tiab] OR "neural network"[tiab] OR "neural networks"[tiab] OR transformer[tiab] OR transformers[tiab] OR "graph network"[tiab] OR "graph neural"[tiab]) AND (health[tiab] OR clinical[tiab] OR patient[tiab] OR patients[tiab] OR wearable[tiab] OR wearables[tiab]) AND 2015:2026[dp]
+\end{lstlisting}
+\textbf{PubMed, IoT-term variant}
+\begin{lstlisting}
+health block extended with: OR "internet of things"[tiab] OR IoT[tiab] OR sensor[tiab] OR sensors[tiab] OR smartphone[tiab] OR smartphones[tiab] OR mHealth[tiab] OR "mobile health"[tiab] OR "edge computing"[tiab] OR "body area network"[tiab] OR "remote monitoring"[tiab]
+\end{lstlisting}
+\textbf{IEEE Xplore, spatiotemporal}
+\begin{lstlisting}
+("Document Title":spatiotemporal OR "Abstract":spatiotemporal OR "Document Title":"spatio-temporal" OR "Abstract":"spatio-temporal" OR "Document Title":"space-time" OR "Abstract":"space-time" OR "Document Title":"space time" OR "Abstract":"space time") AND ("Document Title":"deep learning" OR "Abstract":"deep learning" OR "Document Title":"neural network" OR "Abstract":"neural network" OR "Document Title":"neural networks" OR "Abstract":"neural networks" OR "Document Title":transformer OR "Abstract":transformer OR "Document Title":transformers OR "Abstract":transformers OR "Document Title":"graph network" OR "Abstract":"graph network" OR "Document Title":"graph neural" OR "Abstract":"graph neural") AND ("Document Title":health OR "Abstract":health OR "Document Title":clinical OR "Abstract":clinical OR "Document Title":patient OR "Abstract":patient OR "Document Title":patients OR "Abstract":patients OR "Document Title":wearable OR "Abstract":wearable OR "Document Title":wearables OR "Abstract":wearables)
+\end{lstlisting}
+\textbf{IEEE Xplore, twin}
+\begin{lstlisting}
+("Document Title":"digital twin" OR "Abstract":"digital twin" OR "Document Title":"digital twins" OR "Abstract":"digital twins" OR "Document Title":"world model" OR "Abstract":"world model" OR "Document Title":"world models" OR "Abstract":"world models") AND ("Document Title":"deep learning" OR "Abstract":"deep learning" OR "Document Title":"neural network" OR "Abstract":"neural network" OR "Document Title":"neural networks" OR "Abstract":"neural networks" OR "Document Title":transformer OR "Abstract":transformer OR "Document Title":transformers OR "Abstract":transformers OR "Document Title":"graph network" OR "Abstract":"graph network" OR "Document Title":"graph neural" OR "Abstract":"graph neural") AND ("Document Title":health OR "Abstract":health OR "Document Title":clinical OR "Abstract":clinical OR "Document Title":patient OR "Abstract":patient OR "Document Title":patients OR "Abstract":patients OR "Document Title":wearable OR "Abstract":wearable OR "Document Title":wearables OR "Abstract":wearables)
+\end{lstlisting}
+\end{minipage}
+\caption{Search strings, reproduced character for character as issued. The PubMed strings carry the year limit; in IEEE Xplore the year filter set the window 2015--2026. The IoT-term sensitivity variant of Section~\ref{sec:chasing} adds the listed IoT terms by OR to the health block of the PubMed spatiotemporal arm. Listings, rather than a table, keep the strings easy to copy.}
+\label{fig:strings}
+\end{figure*}
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  >=Latex, node distance=2.6mm,
+  bx/.style={draw, rounded corners=2pt, align=center, text width=80mm, inner sep=2.5pt, font=\footnotesize},
+  nr/.style={draw, dashed, align=center, text width=80mm, inner sep=2.5pt, font=\footnotesize\itshape}]
+\node[bx] (a) {Identified. PubMed, 11 Sept.\ 2026: 1{,}436 unique; IEEE Xplore, re-run 29 Sept.: 1{,}209; citation chasing: 3{,}472 screened, 15 new};
+\node[bx, below=of a] (d) {Screened on title and abstract. PubMed 1{,}206 after 36 non-research and 194 reviews removed; fails (i) 127, (ii) 99, (iii) 617. Xplore 1{,}161 after 11 non-article and 37 reviews; fails (i) 146, (ii) 177, (iii) 549};
+\node[bx, below=of d] (e) {Passed screening: 593 $=$ 363 PubMed $+$ 230 Xplore only.
+  Hand check of 60 PubMed records: precision 62\%; false omission rate 18\% $\Rightarrow$ PubMed pool $\approx$ 376};
+\node[nr, below=of e] (f) {Illustrative set: 22. Twelve selected during drafting (3 in PubMed pool); ten selected from the pool. Independent verification: 13 meet all criteria; 9 provide context.};
+\foreach \u/\v in {a/d,d/e,e/f} {\draw[->] (\u) -- (\v);}
+\end{tikzpicture}
+\caption{Original database literature selection flow in the PRISMA reporting convention~\cite{page2021prisma}, with the counts logged when each query was run. Screening-stage exclusion reasons are the three criteria of Section~\ref{sec:method}: (i) no space-time or explicit longitudinal structure, (ii) no clinical or public-health task, (iii) no quantitative result against a named baseline. Unlike a systematic review, at the dashed box we sample for taxonomy coverage rather than carry the eligible set forward.}
+\label{fig:prisma}
+\end{figure}
+
+
+We searched PubMed (E-utilities, 11 September 2026) and IEEE Xplore (command search, 22 September 2026) for publications from 2015 to 2026. The queries combine four blocks: spatiotemporal terms (A), deep learning model families (B), health terms (C), and digital twin and world model terms (D). The two search arms are A\,AND\,B\,AND\,C and D\,AND\,B\,AND\,C. Fig.~\ref{fig:strings} preserves the exact search strings. The first PubMed search yielded 1{,}436 unique records, which form the basis of our screening counts. A later snapshot from 29 September was used only to identify overlap with IEEE Xplore. The repeated queries and their counts are documented in audit file A14.
+
+\subsection{Eligibility Criteria and Database Screening}
+\subsubsection{PubMed}
+We screened titles and abstracts using three criteria. A record passed when its text indicated that it (i) modeled data indexed by both time and space, or longitudinal data with an explicit temporal model; (ii) addressed a clinical or public health task; and (iii) reported a quantitative result against a named baseline. One author ran the searches, applied the screening rules and extracted every field reported in this survey; there was no second independent screener.
+
+After removing 36 non-research items and 194 reviews from 1{,}436 unique PubMed records, we screened 1{,}206 titles and abstracts. Of these, 99 failed criterion (ii), 127 failed criterion (i), and 617 failed criterion (iii), leaving 363 records. To examine the screening rule's accuracy, one author assessed a random sample of 60 records with AI assistance. Of 21 records accepted by the rule, 13 were confirmed (precision 62\%, 95\% confidence interval [CI] 41--79\%). Of 39 excluded records, seven were found eligible (false omission rate 18\%, 95\% CI 9--33\%). Overall, 45 of 60 assessments agreed with the rule. The author accepted 58 of 59 logged machine suggestions, so this was not an independent validation. Correcting both types of screening error suggests approximately 376 eligible PubMed studies, an uncertain estimate rather than a verified total. Audit file A11 preserves the individual decisions and logging details.
+
+\subsubsection{IEEE Xplore}
+\label{sec:ieeescreen}
+
+We applied the same screening criteria to IEEE Xplore. Of 1{,}209 records, 1{,}161 remained after removing 11 non-article items and 37 reviews. Screening left 289 records, or 284 after removing five duplicates between search arms. Of these, 54 also appeared in the PubMed snapshot and 230 were unique to IEEE Xplore. The combined count was therefore 593 records passing screening. The PubMed accuracy check does not apply to IEEE Xplore.
+
+Because IEEE Xplore does not provide comparable publication type metadata, we identified reviews through textual rules. We also retrieved complete abstracts after finding that the search endpoint truncated them. Records were deduplicated using DOI or normalized title. Audit files A10 and A14 describe the rules and repeated searches in detail.
+
+\subsection{Study Selection and Data Extraction}
+\label{sec:selection}
+The twenty-two studies in Table~\ref{tab:evidence} were selected to illustrate data types, model families and clinical applications rather than estimate their prevalence. Twelve were identified during drafting, before the searches; only three were retrieved by the later query, and their original selection cannot be reconstructed. The remaining ten came from the 363 PubMed records passing screening. We considered combinations of the five data types in Section~\ref{sec:data} with clinical domains, prioritizing abstracts that identified a wearable, ambient or consumer device or an edge deployment. Selection stopped when three consecutive candidates added no new data type, model family, domain or IoT layer. The candidate ordering was not retained, so this stopping rule cannot be fully reproduced. Audit file A02 records study provenance; the separate selection ledger A16 is not present in this distributed archive.
+
+IEEE Xplore was screened after the set had been fixed. Its additional engineering studies were assessed separately (Section~\ref{sec:iotcomplement}). The original extraction assessed 21 studies in full text and Nitski et al. from its accessible abstract. One additional candidate by J.~Xie and B.~Yao, \emph{Comput.\ Biol.\ Med.}, vol.~146, p.~105586, 2022, was excluded because the full text could not be obtained.
+
+For each study assessed in full, we extracted dataset characteristics, reported performance and comparators, deployment measurements, and ten evaluation fields covering validation splits, leakage, missing data, external validation, calibration and uncertainty, subgroups, comparators, reproducibility, clinical validation, and privacy or security. Fig.~\ref{fig:quality} summarizes the evaluation fields. Tables~\ref{tab:related-surveys}--\ref{tab:evidence} contain the review results; the separate audit package preserves the underlying records and stable study identifiers. The package is available at \url{https://github.com/Xin-Ray/survey} under \texttt{expand25/audit/}, tagged \texttt{audit-2026-11-25}. Its manifest describes files A01--A17 and their checksums.
+
+
+
+\subsection{Search Coverage and Additional Engineering Evidence}
+\subsubsection{Citation searches and search term sensitivity}
+\label{sec:chasing}
+We used OpenAlex to trace references and citing works for ten of the twelve reviews then listed in Table~\ref{tab:related-surveys}. These ten had a reference list or citing works. The other two had neither, and three reviews from 2026 were added after the citation search. The citation search screened 3{,}472 distinct records under the same criteria and identified 15 eligible records that the PubMed query had missed. Of 1{,}523 references, 1{,}362 could be retrieved and one met the criteria. The search of 3{,}120 citing works, limited to 400 per original review, yielded 2{,}110 distinct records, of which 14 were eligible. Most were rejected for lacking a spatial or temporal term (1{,}184 backward, 1{,}909 forward). The count is a lower bound: three seeds reached the cap, OpenAlex lacks many abstracts, and most of the fifteen are activity-recognition papers citing the wearable-sensing review.
+
+Block C names only two IoT terms, \emph{wearable} and \emph{wearables}. To estimate what the original search missed, we repeated the PubMed spatiotemporal arm on 16 October 2026 with additional IoT terms joined to block C using OR. This block covers Internet of Things, IoT, sensor(s), smartphone(s), mHealth, mobile health, edge computing, body area network and remote monitoring. The search returned more records, increasing from 1{,}194 to 1{,}501 records, so 307 records (26\%) carry an IoT term but no health term. A repeat on 22 October 2026 (Fig.~\ref{fig:strings}) gave 1{,}198 and 1{,}505, again 307 added records, which were screened as described next.
+
+\subsubsection{Screening additional engineering studies}
+\label{sec:iotcomplement}
+The 230 records unique to IEEE Xplore that passed screening and the 307 records found using additional IoT terms were screened on 22 October 2026 in two stages, with one decision per record (audit file A12). We first applied the publication type exclusions and criteria (i)--(iii) to the records found using additional IoT terms; 68 of 307 passed. The second stage retained studies that (E1) take data from a body-worn, ambient, smartphone, camera or other connected device and (E2) report or evaluate a system quantity (latency, energy, memory, model size, bandwidth, or on-device or edge execution). This left 37 candidates unique to IEEE Xplore and 21 from the search with additional IoT terms. Each candidate's abstract was then assessed with AI assistance, and the reason for each decision was recorded for author verification. A record was retained only when it addressed a human health endpoint and reported a quantitative measure of system performance. We excluded 52 with a stated reason, most often a non-health task (security, environment, manufacturing, or activity and gesture recognition without a clinical endpoint) or a claim about system performance without a quantitative measure. Six were retained, and the search update below added a seventh (C1--C7, Table~\ref{tab:evidence}). We screened the abstracts of these seven studies and then examined their full texts. For each study, we recorded the hardware, runtime, input window and which parts of the system were included in the latency and energy measurements (audit file A15). These seven studies are separate from the twenty-two and appear in Fig.~\ref{fig:heatmap} only through its cells labeled Other studies. 
+
+Reading the full papers clarified which studies actually evaluated hardware. Two studies measure latency on a specified edge device. One is a distilled seizure-prediction model on a Raspberry Pi~4, at 153\,ms per sample on the CPU and 53\,ms after 8-bit quantization, where its accuracy falls to 85\%~\cite{trabelsi2025kdepilepsy}. The other is a factorized 3D CNN on a Jetson Orin Nano, at 113\,ms per image stack end to end at 11.05\,W~\cite{wang2026timesight}. Two measure inference time on a workstation or a data center GPU; deployment on the intended device is either proposed as future work or not discussed~\cite{bhatti2025falls,kim2026cgmeeg}. One gives 0.77\,ms on a processor it does not name~\cite{huynh2026afdetect}. One is a circuit co-simulation with analytic operation counts and no latency or energy figure. Its accuracy is 0.16 points below the strongest method in its own comparison table~\cite{chu2021neuromorphicecg}. 
+
+The seventh, an event-driven convolutional classifier mapped to a 25\,mW, 40\,nm RRAM compute-in-memory system-on-chip, does not provide measurements from the physical hardware~\cite{raghuraman2026cimecg}. The paper refers to a chip described in an earlier publication but does not describe any instrument or measurement procedure. The 5\,$\mu$s it reports covers the in-memory stage only, with a further 0.81\,ms of preprocessing on an unnamed processor, so the abstract's end-to-end claim does not hold. The reported energy of 100--150\,$\mu$J cannot be reconciled with 25\,mW over 5\,$\mu$s, which is 0.125\,$\mu$J, while 100\,$\mu$J in 5\,$\mu$s would be an average 20\,W. The full text does not say whether the latency or the energy unit is in error. Its energy estimates for the other platforms equal rated power multiplied by latency. Its 98.61\% accuracy is a software result, and none is reported for the quantized, binarized variant placed on the chip. We therefore classify the resource figures as estimates and report the values given by the authors. 
+
+The validation designs also limit how the engineering results can be interpreted. One study uses the official dataset partitions that separate participants~\cite{kim2026cgmeeg}. One reports an accuracy of 0.922 for evaluation on separate patients, alongside its principal results for individual patients~\cite{trabelsi2025kdepilepsy}. One shuffles beats within patients~\cite{raghuraman2026cimecg}. One describes a split by patient, although its data contain no patient identifiers~\cite{huynh2026afdetect}. One splits at the record level~\cite{wang2026timesight}, and two do not state the unit of their split. None reports calibration or an external site.
+
+
+
+\subsubsection{Search update through 22 October 2026}
+\label{sec:searchupdate}
+We repeated the searches in both databases on 22 October 2026 with the strings of Fig.~\ref{fig:strings}, and online dates were logged per record (audit file A13). PubMed records first indexed between 12 September and 22 October (Entrez date) numbered 50. Of these, 18 were reviews or non-research items and 9 passed criteria (i)--(iii). The two IEEE Xplore queries returned 961 and 289 records. Of the records returned, the 44 added after the 22 September export yielded 12 records that passed screening, increasing the number unique to IEEE Xplore from 230 to 242. Under the selection frame of Section~\ref{sec:selection}, we assessed the 21 newly eligible records using the same approach as for the complementary engineering studies. One met E1, E2 and the criterion requiring a health endpoint and was added as C7. The rest were excluded with reasons (retrospective systems described as twins without measurements of system performance, feasibility studies with one participant, or tasks unrelated to device deployment). The repeated search also clarified the 54 records shared by the databases, which had been matched against the full PubMed snapshot rather than the records that passed screening. Of the 55 matched records identified in the repeated search, 54 are among the 363 records that passed PubMed screening, and one fails criterion (iii) on its PubMed abstract. For the original screening counts, this implies 593 when PubMed's decision takes precedence, or 594 under an either-database rule. These historical counts do not include the 21 newly passing records and are not the updated deduplicated total. The twenty-two are unchanged. On 8 December 2026, we also examined targeted sources concerning personal exposure, GPS, mobile sensing and environmental asthma prediction. On 9 December, we re-assessed the fourteen candidates in the resulting targeted pilot (audit file A18). The supplement is separate from the original database searches and from the independently coded illustrative set.
+
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[>=Latex, font=\footnotesize,
+  stage/.style={draw=blue!55!black, fill=blue!5, rounded corners=2pt, text width=2.40cm, minimum height=1.68cm, align=center, inner sep=3pt},
+  note/.style={draw=black!30, dashed, rounded corners=2pt, text width=2.40cm, minimum height=1.48cm, align=center, inner sep=3pt, font=\scriptsize},
+  flow/.style={->,thick,draw=blue!55!black}]
+\node[stage] (s) at (0,0) {\textbf{1. Sensing}\\Signals and sampling\\\scriptsize Quality, memory, energy};
+\node[stage] (g) at (2.9,0) {\textbf{2. Communication}\\Link and gateway\\\scriptsize Data loss, delay, bytes};
+\node[stage] (e) at (5.8,0) {\textbf{3. Inference}\\Device, edge or cloud\\\scriptsize Error, calibration, latency};
+\node[stage] (t) at (8.7,0) {\textbf{4. Patient state}\\Identity and updates\\\scriptsize Freshness, recovery};
+\node[stage] (c) at (11.6,0) {\textbf{5. Decision support}\\Uncertainty and review\\\scriptsize Decision changes, overrides};
+\node[stage] (v) at (14.5,0) {\textbf{6. Evaluation}\\Patients, sites, periods\\\scriptsize Workflow and clinical impact};
+\foreach \u/\v in {s/g,g/e,e/t,t/c,c/v} {\draw[flow] (\u.east)--(\v.west);}
+\node[note] (n1) at (0,-2.0) {\textbf{Link too slow?}\\Summarize or infer locally.};
+\node[note] (n2) at (2.9,-2.0) {\textbf{Deadline cannot be met?}\\Infer locally or buffer.};
+\node[note] (n3) at (5.8,-2.0) {\textbf{Population prediction?}\\Validate by time or region.};
+\node[note] (n4) at (8.7,-2.0) {\textbf{State stale or invalid?}\\Abstain and seek review.};
+\node[note] (n5) at (11.6,-2.0) {\textbf{Ranking interventions?}\\Require causal evidence and prospective evaluation.};
+\node[note] (n6) at (14.5,-2.0) {\textbf{Claim of patient benefit?}\\Evaluate the full workflow prospectively.};
+\foreach \u/\v in {s/n1,g/n2,e/n3,t/n4,c/n5,v/n6} {\draw[black!45,dashed] (\u.south)--(\v.north);}
+\draw[flow,dashed] (v.north) -- ++(0,.42) -| (s.north);
+\node[fill=white,inner sep=2pt,font=\scriptsize] at (7.25,1.31) {Evaluation informs redesign};
+\end{tikzpicture}
+\caption{Proposed framework for connected health. The main path connects sensing, communication, inference and patient-level decision support to evaluation. Each stage lists examples of relevant measurements; dashed notes indicate conditions that change the design or the evidence needed. A population model need not maintain an individual patient state. The feedback arrow represents evaluation and redesign, not an empirically established clinical loop.}
+\label{fig:taxonomy}
+\end{figure*}
+\subsubsection{Targeted environmental and mobile-sensing supplement}
+\label{sec:environment_supplement}
+The targeted pilot yielded fourteen candidate records. We applied the original three eligibility criteria and date window, also checking whether deep learning was used for the outcome rather than only preprocessing. Six records provisionally pass: five newly cited studies and one previously cited population asthma study~\cite{deznabi2024stress,wang2022firstgen,vazifehdan2026ms,zou2023mdd,lamichhane2023relapse,hwang2023asthma}. Five other records are retained as context or outside scope (S09, S10, S12--S14); two require further eligibility checks (S01, S06), and one coordinate-aware stress study (S05) is discussed as contextual evidence pending verification that its architectural comparisons satisfy criterion (iii) under the stricter independent reading~\cite{wang2026urbanstress}. These decisions are based on accessible source texts, abstracts and indexed result tables, not a complete independent full-text assessment. The fourteen records and reasons are documented individually in A18. The pilot is neither an exhaustive database search nor a verified extension of the 593 records, and its six provisional records are reported separately from the original twenty-two, thirteen agreed eligible, and seven engineering records. No new independent reviewer is claimed.
+
+\subsection{Independent Verification and Evidence Assessment}
+\label{sec:verification}
+A second reader, a co-author who took no part in the search, the screening or the extraction, coded the twenty-two studies and the seven complement records against a written codebook. He worked from the source papers without consulting the manuscript or our classifications. He read all twenty-nine in full; for two studies only the accepted author manuscript was available to him~\cite{Li2020GluNet,lin2022deep}. The two readers agreed on 26 of 29 classifications of IoT status, 25 of 29 classifications of spatial structure, 22 of 29 validation splits and 25 of 29 classifications of resource reporting. The fourteen disagreements on the first three fields were adjudicated in favor of the second reader, and Table~\ref{tab:evidence} reports the revised classifications. Both readers independently classified the resource figures for the compute-in-memory chip as estimates rather than measurements. 
+
+The most consequential disagreement concerns study inclusion. Applying criteria (i)--(iii) to the full texts, the second reader would exclude nine of the twenty-two and five of the seven complement records (E01, E02, E03, E05, E09, E16, E19, E20 and E22; C1, C2, C4, C5 and C7). Most often, a single sensor, lead or channel does not establish spatial structure or relationships across sites under criterion (i). Otherwise, the only comparison is with the authors' own variants or with literature values under criterion (iii). We accept that reading. These records were retained from drafting or sampled on title and abstract, and they stay in the table so that readers can still examine the evidence from device studies. We retain the original selection and define two evidence groups explicitly. The core set contains the thirteen studies that meet all three criteria according to both assessments. The other nine are contextual studies, useful for understanding acquisition, device constraints or longitudinal modeling but not equivalent evidence for the eligibility question. The seven additional engineering studies remain separate; two satisfy the criteria on both readings. This classification is based on the existing independent verification, not a new independent review or a new sampling procedure. 
+
+We resolved the four disagreements on how resource figures were obtained in the same way. Two figures were derived analytically or estimated using software tools, rather than measured on hardware~\cite{verbiest2023gaitstride,chu2021neuromorphicecg}. Two are timings on hardware that is either unnamed or not the implied device~\cite{huynh2026afdetect,Kyritsis2019EatingBehavior}, and the table reports both values. We checked the values reported for comparison models manually. One differed because its source gives 98\% in the text and 97.0\% in its table, and we use the value reported in the table~\cite{bhatti2025falls}. Where the two readers had chosen different comparators from the same table, we report the stronger comparator, which changes the direction of one performance difference in the complementary studies~\cite{chu2021neuromorphicecg}. 
+
+The second reader also coded the fifteen reviews of Table~\ref{tab:related-surveys}. The readers agreed on 109 of 135 marks. None of the 26 disagreements was between substantive coverage and absence of coverage. The table reports the second reader's classifications. The returned sheets and the worksheet are deposited with the audit package (A17).
+
+
+
+\subsubsection{Interpreting the scope of the evidence}
+\label{sec:scopeaudit}
+Four principles govern how the evidence is reported, and later sections rely on them without repeating them.
+
+\emph{Separate denominators.} The 593 records passed screening of titles and abstracts; they are not 593 studies confirmed eligible in full text. Of the twenty-two, thirteen are linked to the pool of records that passed screening by the recorded procedure (the ten sampled and three of the twelve studies selected during drafting). The other nine must not be read as a sample of the search output. The thirteen studies linked to the search procedure are not necessarily the same thirteen that satisfy the eligibility criteria on both readings. We retain the full illustrative set for descriptive comparisons and report a separate sensitivity analysis restricted to the independently agreed core set. Complement records (C1--C7), the six provisionally eligible targeted records, and the twin and world-model examples of Sections~\ref{sec:DT} and~\ref{sec:world_model_dt} are not added to this denominator.
+
+\emph{Conditional statements.} We report whether each property was established by the evidence examined in the selected studies. No prevalence in the wider field is estimated. Two records are contextual rather than tests of a deep network against a baseline. The county-prevalence analysis is a statistical reference for regional structure and uncertainty. The embedded stride study supplies instrument agreement and a memory footprint but no comparator evaluated on the same data.
+
+\emph{Absence of reporting is not evidence of absence.} A field is coded as demonstrated only when the cited evaluation supports it directly. An unfavorable result means worse on a stated outcome and protocol. An unreported result means no supporting measurement in the assessed material, and an unclear protocol stays unclear. Naming another cohort does not establish that the model was tested on independent data without adaptation. An abstract identifies an endpoint without establishing leakage, calibration or external validity. Intervals on performance or predictions are never treated as calibration.
+
+\emph{Replay, not reconstruction.} The saturation rule states the authors' selection rationale. Because the order of individual candidates was not retained, the stopping point cannot be reproduced. The selection does not establish complete coverage of model families or IoT deployments. Database counts drift as records are indexed. Repeating the same search queries (Section~\ref{sec:searchupdate}) is a sensitivity check and an update, not a reconstruction of the historical snapshot. Repeating the PubMed screening for individual records restricted to records indexed by 11 September (audit file A09) returns 1{,}435 of the 1{,}436 records and 363 records that pass screening, 356 of them in the original pool. The original run kept only aggregate counts, so the remaining differences cannot be traced to individual records.
+
+
+

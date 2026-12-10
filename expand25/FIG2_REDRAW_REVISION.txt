@@ -1,0 +1,1 @@
+Replaced Fig. 2 with the user-approved five-panel larger-label PNG; original single-column width, caption, label, and all other TeX content unchanged. Compiled twice successfully (26 pages); page 4 visually inspected. Two existing minor horizontal overfull warnings and the float-only page 12 warning remain. Historical regression suite not rerun.
